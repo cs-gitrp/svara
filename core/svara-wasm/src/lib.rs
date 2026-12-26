@@ -8,6 +8,8 @@ use svara_core::follow::Source;
 use svara_core::taal::Taal;
 
 const TEXT: usize = 2048;
+/// The most samples of the microphone taken at once.
+const MIC: usize = 4096;
 const FIELDS: usize = 6;
 const NOTES: usize = 96;
 const STATE: usize = 9;
@@ -15,6 +17,7 @@ const STATE: usize = 9;
 struct Host {
     engine: Option<Engine>,
     text: [u8; TEXT],
+    mic: [f32; MIC],
     left: [f32; BLOCK],
     right: [f32; BLOCK],
     notes: [[f64; FIELDS]; NOTES],
@@ -24,6 +27,7 @@ struct Host {
 static mut HOST: Host = Host {
     engine: None,
     text: [0; TEXT],
+    mic: [0.0; MIC],
     left: [0.0; BLOCK],
     right: [0.0; BLOCK],
     notes: [[0.0; FIELDS]; NOTES],
@@ -61,6 +65,23 @@ pub extern "C" fn svara_taal(slot: u32, length: u32) -> u32 {
     }
 }
 
+/// Changes one of the numbers behind the follower or the ear; its name is the first `length` bytes of the text. Only in the build for the search.
+#[cfg(feature = "tune")]
+#[no_mangle]
+pub extern "C" fn svara_way(length: u32, to: f64) -> u32 {
+    let h = host();
+    match (h.engine.as_mut(), core::str::from_utf8(&h.text[..(length as usize).min(TEXT)])) {
+        // the ear's numbers are asked for by "ear." and their name, the voice tracker's by "voice.", and those that take our own tones away by "own."
+        (Some(engine), Ok(name)) => u32::from(match name.split_once('.') {
+            Some(("ear", name)) => engine.ear().ears.set(name, to),
+            Some(("voice", name)) => engine.voice().ways.set(name, to),
+            Some(("own", name)) => engine.own_tones().ways.set(name, to),
+            _ => engine.follower().ways.set(name, to),
+        }),
+        _ => 0,
+    }
+}
+
 /// Turns a dial. The numbers are those of `Dial`.
 #[no_mangle]
 pub extern "C" fn svara_set(dial: u32, to: f64) {
@@ -76,6 +97,9 @@ pub extern "C" fn svara_set(dial: u32, to: f64) {
         8 => Dial::Mute,
         9 => Dial::VaryEvery,
         10 => Dial::Jawari,
+        11 => Dial::Voice,
+        12 => Dial::OwnDrum,
+        13 => Dial::Round,
         _ => return,
     };
     if let Some(e) = host().engine.as_mut().filter(|_| to.is_finite()) {
@@ -88,6 +112,23 @@ pub extern "C" fn svara_set(dial: u32, to: f64) {
 pub extern "C" fn svara_hear(t: f64, source: u32, force: f64) {
     if let Some(e) = host().engine.as_mut().filter(|_| t.is_finite()) {
         e.hear(t, Source::from_u32(source), force.clamp(0.0, 1.0));
+    }
+}
+
+/// Where to write what the microphone heard. It holds 4,096 samples.
+#[no_mangle]
+pub extern "C" fn svara_mic_at() -> *mut f32 {
+    host().mic.as_mut_ptr()
+}
+
+/// Listens to `frames` samples of the microphone, the first of them made at `t`. What is struck counts as the player's when `source`
+/// is one of `Source`; with any other number it is only noted.
+#[no_mangle]
+pub extern "C" fn svara_listen(t: f64, frames: u32, source: u32) {
+    let h = host();
+    if let Some(e) = h.engine.as_mut().filter(|_| t.is_finite()) {
+        let n = (frames as usize).min(MIC);
+        e.listen(t, &h.mic[..n], (source < 4).then(|| Source::from_u32(source)));
     }
 }
 
@@ -121,7 +162,7 @@ pub extern "C" fn svara_play(now: f64, frames: u32) -> u32 {
         out[2..].copy_from_slice(&note.with);
     }
     engine.forget_notes();
-    debug_assert!(What::Stopped as u32 == 8);
+    debug_assert!(What::Plucked as u32 == 12);
     count as u32
 }
 

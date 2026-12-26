@@ -9,6 +9,10 @@ publish.workspace = true
 [lib]
 crate-type = ["cdylib"]
 
+[features]
+# lets the search in backend/ml change the follower's numbers; never in the file we ship
+tune = []
+
 [dependencies]
 svara-core = { path = "../svara-core" }
 

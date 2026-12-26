@@ -5,6 +5,21 @@
 
 const PARTIALS: usize = 22;
 const STRINGS: usize = 4;
+/// Every tone a tanpura makes.
+pub const TONES: usize = STRINGS * PARTIALS;
+
+/// One partial of one string.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct Tone {
+    /// How far it turns in one sample, in radians.
+    pub turn: f64,
+    /// Where its arrow points at the next sample to be played.
+    pub re: f32,
+    /// See [`Tone::re`].
+    pub im: f32,
+    /// How loud it is now.
+    pub level: f32,
+}
 
 #[derive(Clone)]
 struct StringOf {
@@ -53,8 +68,9 @@ impl Tanpura {
 
     /// Retunes without stopping.
     pub fn tune(&mut self, sa: f32, first: f32) {
+        // tanpuras are made for low and for high voices, and none is higher or lower than these
         let mut middle = sa;
-        while middle >= 185.0 {
+        while middle >= 250.0 {
             middle *= 0.5;
         }
         while middle < 92.5 {
@@ -66,19 +82,41 @@ impl Tanpura {
         }
     }
 
-    /// Adds the strings. Costs nothing once it has faded out.
-    pub fn play(&mut self, left: &mut [f32], right: &mut [f32]) {
+    /// Whether a note is one of its strings, or what several of them together may be taken for: the same note an octave or two below.
+    pub fn has(&self, hz: f32) -> bool {
+        self.strings.iter().any(|s| (1..=4).any(|n| (1200.0 * (hz * n as f32 / s.hz).log2()).abs() < 12.0))
+    }
+
+    /// Every partial of every string as it stands now.
+    pub fn tones(&self) -> [Tone; TONES] {
+        let mut out = [Tone::default(); TONES];
+        for (s, tones) in self.strings.iter().zip(out.as_chunks_mut::<PARTIALS>().0) {
+            for (k, t) in tones.iter_mut().enumerate() {
+                let turn = core::f64::consts::TAU * f64::from(s.hz) * (k + 1) as f64 / f64::from(self.rate);
+                if turn > 2.6 {
+                    break;
+                }
+                *t = Tone { turn, re: s.re[k], im: s.im[k], level: s.level[k] };
+            }
+        }
+        out
+    }
+
+    /// Adds the strings, and says which one was plucked just now and its pitch in hertz. Costs nothing once it has faded out.
+    pub fn play(&mut self, left: &mut [f32], right: &mut [f32]) -> Option<(usize, f32)> {
         let n = left.len();
         let dt = n as f32 / self.rate;
         self.gain += (self.level - self.gain) * (1.0 - (-dt / 0.6).exp());
         if self.level == 0.0 && self.gain < 1e-4 {
             self.wait = 0.0;
             self.next = 0;
-            return;
+            return None;
         }
         self.wait -= dt;
-        if self.wait <= 0.0 {
+        let mut plucked = None;
+        if self.wait <= 0.0 && self.level > 0.0 {
             self.strings[self.next].since = 0.0;
+            plucked = Some((self.next, self.strings[self.next].hz));
             // Pa . Sa . Sa . low Sa . . : the last string is given longer
             self.wait += self.round * if self.next == 3 { 0.34 } else { 0.22 };
             self.next = (self.next + 1) % STRINGS;
@@ -114,6 +152,7 @@ impl Tanpura {
                 s.level[k] = goal;
             }
         }
+        plucked
     }
 }
 
@@ -150,6 +189,21 @@ mod tests {
         let jump = x.windows(2).map(|w| (w[1] - w[0]).abs()).fold(0.0, f32::max);
         let top = x.iter().fold(0.0f32, |m, v| m.max(v.abs()));
         assert!(jump < 0.35 * top && top < 1.0, "jump {jump}, top {top}");
+    }
+
+    #[test]
+    fn it_says_which_string_was_plucked() {
+        let mut t = Tanpura::new(48_000.0, 138.59, 1.5);
+        t.level = 1.0;
+        let (mut l, mut r) = ([0.0; 128], [0.0; 128]);
+        let all: Vec<_> = (0..(4.3 * 375.0) as usize).filter_map(|_| t.play(&mut l, &mut r)).collect();
+        assert_eq!(all.iter().map(|p| p.0).collect::<Vec<_>>(), [0, 1, 2, 3]);
+        for ((_, hz), right) in all.iter().zip([103.94, 138.59, 138.69, 69.295]) {
+            assert!((hz - right).abs() < 0.01, "{hz} for {right}");
+        }
+        // nobody plucks a string that is fading out
+        t.level = 0.0;
+        assert!((0..4 * 375).all(|_| t.play(&mut l, &mut r).is_none()));
     }
 
     #[test]

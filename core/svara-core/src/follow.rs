@@ -14,6 +14,11 @@
 //! early or late they land against us), and one trait: how strongly our beat pulls them. A leader isn't pulled; someone
 //! playing along is. This is the linear phase correction model of tapping research (Mates 1994, Vorberg and Schulze 2002),
 //! used backwards: from the taps to the player.
+//!
+//! **Somebody must hold the time.** A follower that lands exactly where the player is about to land is a mirror. Someone who
+//! only plays along then follows themselves, and the tempo drifts wherever small errors push it. So once we play, we keep a
+//! time of our own and give way to the player by how clear the difference is: a little when it could be the hand, all the way
+//! when it can't be ([`give`]). A leader is followed a breath later; someone playing along is held.
 
 /// The most explanations kept at once.
 pub const KEPT: usize = 40;
@@ -78,97 +83,212 @@ struct Manner {
     skip: f64,
 }
 
-/// How much the matra may change between two sounds, and how often each happens.
-const MOODS: [(f64, f64); 3] = [(0.86, 0.005), (0.10, 0.030), (0.04, 0.130)];
-/// The player's own clock wanders by this share of a matra, each matra.
-const WANDER: f64 = 0.012;
-/// How far a habit is from zero as a rule, and how fast it may drift (seconds). It also takes up the delay of a touch screen.
-const HABIT: (f64, f64) = (0.025, 0.0008);
-/// How strongly our beat pulls the player's next one, and how common each kind is. 0 leads, 1 only follows.
-const PULLS: [(f64, f64); 3] = [(0.0, 0.3), (0.4, 0.4), (0.8, 0.3)];
-/// The chance that a player turns from one kind into another between two sounds.
-const TURN: f64 = 0.02;
+crate::tunable! {
+    /// The numbers behind the following. They were set by a search on made-up players (`backend/ml/src/svara_ml/tune.py`) and
+    /// judged on others, and on recorded people.
+    Ways:
+    /// How much the matra changes between two sounds as a rule, as a share of it.
+    calm = 0.01573;
+    /// The same when they are speeding up or slowing down, and how often that is.
+    moving = 0.01482;
+    moving_often = 0.08485;
+    /// The same for a jump.
+    jump = 0.1602;
+    jump_often = 0.0848;
+    /// Someone who is slowing down goes on slowing down. How much that trend changes in a matra (as a share of the matra) as a rule
+    /// and while they are moving, and how much of it is left after a matra.
+    drift = 0.0001811;
+    drifting = 0.007696;
+    drift_left = 0.94;
+    /// The player's own clock wanders by this share of a matra, each matra.
+    wander = 0.01301;
+    /// How unsteady hands are, against what [`Source`] says.
+    hands = 1.511;
+    /// How far a habit is from zero as a rule (seconds), and the share of it that is left after a matra when nothing confirms it.
+    /// Without that pull back to what is human, our own lateness ends up in it.
+    habit = 0.02458;
+    habit_left = 0.9994;
+    /// There are three kinds of player. They lead; they lead and listen; they go along with us. `*_beat` is the share of the
+    /// distance to our beat that goes into their next one, `along_tempo` the share of our tempo that replaces theirs each matra.
+    listen_beat = 0.98;
+    along_beat = 0.98;
+    along_tempo = 0.5291;
+    /// How common the last two are. The rest leads.
+    listen_often = 0.1977;
+    along_often = 0.4034;
+    /// The chance that a player turns from one kind into another between two sounds.
+    turn = 0.004769;
+    /// How fast we learn that somebody plays every matra once, and how much rarer everything else is then.
+    plainly = 0.5;
+    plain = 0.98;
+    /// Up to the first we hold our own time, from the second on we go wherever the player goes ([`Pulse::leads`]).
+    leads_no = 0.6373;
+    leads_yes = 1.673;
+    /// While we hold: the part of a difference in place we always give way to, and how far the player's place must be from ours
+    /// for us to go half of the rest, as a share of a matra.
+    least = 0.08478;
+    clear = 0.0584;
+    /// The same for the tempo, as a share of it: in one sound, and as an average of the last ones.
+    at_once = 0.1791;
+    lasting = 0.05869;
+    /// How much each sound counts in that average.
+    average = 0.5043;
+    /// When our guesses keep failing there is no beat to follow, and we keep our own: how much each miss counts, and the usual miss
+    /// (as a share of a matra) at which we give way only half as much.
+    missed = 0.07198;
+    blind = 0.06355;
+    /// The share of a small move that goes back each sound, and the move that is no longer small.
+    back = 0.0289;
+    moved = 0.01433;
+}
+
+/// The kinds of player.
+const LEADER: usize = 0;
+const LISTENER: usize = 1;
+const ALONG: usize = 2;
+const KINDS: usize = 3;
+
+impl Ways {
+    /// How strongly our beat pulls theirs, and our tempo theirs.
+    fn pull(&self, kind: usize) -> (f64, f64) {
+        match kind {
+            LEADER => (0.0, 0.0),
+            LISTENER => (self.listen_beat, 0.0),
+            _ => (self.along_beat, self.along_tempo),
+        }
+    }
+    fn often(&self, kind: usize) -> f64 {
+        match kind {
+            LEADER => 1.0 - self.listen_often - self.along_often,
+            LISTENER => self.listen_often,
+            _ => self.along_often,
+        }
+    }
+    fn moods(&self) -> [Mood; 3] {
+        let calm = 1.0 - self.moving_often - self.jump_often;
+        [
+            Mood { often: calm.ln(), change: self.calm, drift: self.drift },
+            Mood { often: self.moving_often.ln(), change: self.moving, drift: self.drifting },
+            Mood { often: self.jump_often.ln(), change: self.jump, drift: self.drift },
+        ]
+    }
+}
+
+/// What may have happened to the tempo between two sounds: the chance (as a log), how much the matra changes, and its trend.
+#[derive(Clone, Copy)]
+struct Mood {
+    often: f64,
+    change: f64,
+    drift: f64,
+}
+
 /// Explanations this much less likely than the best (as a log) are dropped.
 const HOPELESS: f64 = 14.0;
 
 /// The shortest and longest matra that can be tapped, in seconds.
 pub const MATRA: (f64, f64) = (0.18, 2.4);
 
+const PARTS: usize = 4;
+
 /// One explanation of everything heard so far.
 #[derive(Clone, Copy, Debug)]
 struct Story {
     /// The matra position of the last sound it explains.
     at: f64,
-    /// When the player lands on that position, their matra, their habit.
-    x: [f64; 3],
-    /// How sure each of the three is, and how they lean on each other.
-    p: [[f64; 3]; 3],
-    /// Which of [`PULLS`] this player is.
+    /// When the player lands on that position, their matra, their habit, and how much each matra is longer than the one before.
+    x: [f64; PARTS],
+    /// How sure each of these is, and how they lean on each other.
+    p: [[f64; PARTS]; PARTS],
+    /// Which kind of player this is.
     pull: usize,
     /// Log of how well it explains the sounds.
     fit: f64,
 }
 
 impl Story {
-    const NONE: Self = Self { at: 0.0, x: [0.0, 1.0, 0.0], p: [[0.0; 3]; 3], pull: 0, fit: f64::NEG_INFINITY };
+    const NONE: Self = Self { at: 0.0, x: [0.0, 1.0, 0.0, 0.0], p: [[0.0; PARTS]; PARTS], pull: 0, fit: f64::NEG_INFINITY };
+
+    /// The matra that comes next.
+    fn matra(&self) -> f64 {
+        self.x[1] + self.x[3]
+    }
 
     /// When our beat should fall on a position, so that this player lands on it as they do.
     fn time_of(&self, at: f64) -> f64 {
-        self.x[0] - self.x[2] + (at - self.at) * self.x[1]
+        let step = at - self.at;
+        self.x[0] - self.x[2] + step * self.x[1] + 0.5 * step * (step + 1.0) * self.x[3]
     }
 
-    /// This story continued to position `to`, with the matra allowed to change by `change` of itself. `beat` is the last beat of
-    /// ours the player heard before that, as (position, time).
-    fn carried(&self, to: f64, change: f64, beat: Option<(f64, f64)>) -> Self {
+    /// This story continued to position `to` in one of the moods. `beat` is the last beat of ours the player heard before that.
+    fn carried(&self, to: f64, mood: Mood, beat: Option<Beat>, ways: &Ways) -> Self {
         let step = to - self.at;
         let matra = self.x[1];
-        let mut s = *self;
-        s.at = to;
         // the next landing is their own plan, drawn towards our beat: x0' = keep * x0 + reach * matra + pull * (habit + ours)
+        let (pull_beat, pull_tempo) = ways.pull(self.pull);
         let (keep, reach, pull, ours) = match beat {
-            Some((position, time)) if PULLS[self.pull].0 > 0.0 => {
-                let keep = (1.0 - PULLS[self.pull].0).powf(step);
-                (keep, keep * step + (1.0 - keep) * (to - position), 1.0 - keep, time)
+            Some(beat) if pull_beat > 0.0 => {
+                let keep = (1.0 - pull_beat).powf(step);
+                (keep, keep * step + (1.0 - keep) * (to - beat.at), 1.0 - keep, beat.time)
             }
             _ => (1.0, step, 0.0, 0.0),
         };
-        s.x[0] = keep * self.x[0] + reach * matra + pull * (self.x[2] + ours);
-        // P <- F P F' + Q, with F = [keep reach pull; 0 1 0; 0 0 1]
-        let p = &self.p;
-        let row = |j: usize| keep * p[0][j] + reach * p[1][j] + pull * p[2][j];
-        let (r0, r1, r2) = (row(0), row(1), row(2));
-        s.p[0][0] = keep * r0 + reach * r1 + pull * r2;
-        s.p[0][1] = r1;
-        s.p[0][2] = r2;
+        // and their matra is drawn towards ours: x1' = own * x1 + (1 - own) * our matra
+        let (own, our_matra) = match beat {
+            Some(Beat { matra: Some(m), .. }) => ((1.0 - pull_tempo).powf(step), m),
+            _ => (1.0, 0.0),
+        };
+        let left = ways.habit_left.powf(step);
+        let f = [
+            [keep, reach, pull, 0.5 * reach * (step + 1.0)],
+            [0.0, own, 0.0, own * step],
+            [0.0, 0.0, left, 0.0],
+            [0.0, 0.0, 0.0, own * ways.drift_left.powf(step)],
+        ];
+        let mut s = *self;
+        s.at = to;
+        s.x = f.map(|row| dot(&row, &self.x));
+        s.x[0] += pull * ours;
+        s.x[1] += (1.0 - own) * our_matra;
+        let half = f.map(|row| core::array::from_fn(|j| (0..PARTS).map(|k| row[k] * self.p[k][j]).sum()));
+        for i in 0..PARTS {
+            for j in i..PARTS {
+                s.p[i][j] = dot(&half[i], &f[j]);
+                s.p[j][i] = s.p[i][j];
+            }
+        }
         let n = step.max(0.25);
-        s.p[0][0] += n * (WANDER * matra).powi(2);
+        s.p[0][0] += n * (ways.wander * matra).powi(2);
         // the change happens somewhere between the two sounds, so the time moves with it
-        let v = n * (change * matra).powi(2);
+        let v = n * (mood.change * matra).powi(2);
         s.p[1][1] += v;
         s.p[0][1] += v * reach * 0.5;
-        s.p[0][0] += v * reach * reach / 3.0;
-        if s.p[2][2] > 0.0 {
-            s.p[2][2] += n * HABIT.1 * HABIT.1;
-        }
         s.p[1][0] = s.p[0][1];
-        s.p[2][0] = s.p[0][2];
+        s.p[0][0] += v * reach * reach / 3.0;
+        s.p[3][3] += n * (mood.drift * matra).powi(2);
+        if self.p[2][2] > 0.0 {
+            s.p[2][2] += (1.0 - left * left) * ways.habit * ways.habit;
+        }
         s
     }
 
     /// The story after a sound at `t`. `r` is the variance of the landing.
     fn hears(mut self, t: f64, r: f64) -> Self {
         let miss = t - self.x[0];
-        let ph = [self.p[0][0], self.p[1][0], self.p[2][0]];
+        let ph = self.p.map(|row| row[0]);
         let s = ph[0] + r;
-        for i in 0..3 {
+        for i in 0..PARTS {
             self.x[i] += ph[i] / s * miss;
-            for j in 0..3 {
+            for j in 0..PARTS {
                 self.p[i][j] -= ph[i] * ph[j] / s;
             }
         }
         self.fit += -0.5 * (miss * miss / s + (s * core::f64::consts::TAU).ln());
         self
     }
+}
+
+fn dot(a: &[f64; PARTS], b: &[f64; PARTS]) -> f64 {
+    a.iter().zip(b).map(|(x, y)| x * y).sum()
 }
 
 /// Where the pulse is: matra `at` falls at `time`, and matras are `matra` seconds long.
@@ -186,6 +306,8 @@ pub struct Pulse {
     pub habit: f64,
     /// How much of the tempo is the player's: 1 when they lead and we follow, near 0 when they only play along.
     pub leads: f64,
+    /// If they lead: when they land on `at`, and the matra they want, in seconds.
+    pub wish: (f64, f64),
 }
 
 impl Pulse {
@@ -201,9 +323,25 @@ impl Pulse {
 
 const BEATS: usize = 16;
 
+/// A beat of ours the player heard: which matra, when, and how long after the one before.
+#[derive(Clone, Copy)]
+struct Beat {
+    at: f64,
+    time: f64,
+    matra: Option<f64>,
+}
+
+/// How much of a difference we give way to: `least` when it is nothing, half of the rest at `clear`, all of it far beyond.
+fn give(difference: f64, clear: f64, least: f64) -> f64 {
+    let far = difference * difference;
+    least + (1.0 - least) * far / (far + clear * clear)
+}
+
 /// Follows one player.
 #[derive(Clone)]
 pub struct Follower {
+    /// How it follows.
+    pub ways: Ways,
     stories: [Story; KEPT],
     next: [Story; KEPT],
     count: usize,
@@ -213,6 +351,19 @@ pub struct Follower {
     first: f64,
     last: f64,
     together: bool,
+    /// How surely this player plays every matra once, 0 to 1.
+    plain: f64,
+    /// Our last beat, as (position, time heard), and the matra we hold.
+    ours: (f64, f64),
+    hold: f64,
+    /// The matra we go back to when a small difference fades.
+    home: f64,
+    /// How much faster or slower than that they have been going lately, as a share.
+    lasting: f64,
+    said: Option<Pulse>,
+    /// Where they were going after the last sound, and how far off that has been lately, as a share of a matra.
+    going: Option<Pulse>,
+    doubt: f64,
 }
 
 impl Default for Follower {
@@ -225,6 +376,7 @@ impl Follower {
     /// A follower that has heard nothing.
     pub const fn new() -> Self {
         Self {
+            ways: Ways::CHOSEN,
             stories: [Story::NONE; KEPT],
             next: [Story::NONE; KEPT],
             count: 0,
@@ -233,6 +385,14 @@ impl Follower {
             first: 0.0,
             last: f64::NEG_INFINITY,
             together: false,
+            plain: 0.0,
+            ours: (0.0, 0.0),
+            hold: 0.0,
+            home: 0.0,
+            lasting: 0.0,
+            said: None,
+            going: None,
+            doubt: 0.0,
         }
     }
 
@@ -243,6 +403,11 @@ impl Follower {
         self.heard = 0;
         self.last = f64::NEG_INFINITY;
         self.together = false;
+        self.plain = 0.0;
+        self.lasting = 0.0;
+        self.said = None;
+        self.going = None;
+        self.doubt = 0.0;
     }
 
     /// How many sounds were heard.
@@ -253,8 +418,11 @@ impl Follower {
     /// The player hears our beat for matra `at` at time `t` (seconds). From the first one on, a habit may show.
     pub fn played(&mut self, at: i64, t: f64) {
         self.beats[at.rem_euclid(BEATS as i64) as usize] = (at as f64, t);
+        self.ours = (at as f64, t);
         if !self.together {
             self.together = true;
+            self.hold = self.said.map_or(0.0, |p| p.matra);
+            self.home = self.hold;
             self.meet();
         }
     }
@@ -265,11 +433,11 @@ impl Follower {
         self.next[..n].copy_from_slice(&self.stories[..n]);
         self.count = 0;
         for i in 0..n {
-            for (pull, &(_, often)) in PULLS.iter().enumerate() {
+            for pull in 0..KINDS {
                 let mut s = self.next[i];
                 s.pull = pull;
-                s.fit += often.ln();
-                s.p[2][2] = HABIT.0 * HABIT.0;
+                s.fit += self.ways.often(pull).ln();
+                s.p[2][2] = self.ways.habit * self.ways.habit;
                 if self.count < KEPT {
                     self.stories[self.count] = s;
                     self.count += 1;
@@ -279,12 +447,15 @@ impl Follower {
     }
 
     /// The last beat of ours that was heard before position `to`.
-    fn beat_before(&self, to: f64) -> Option<(f64, f64)> {
+    fn beat_before(&self, to: f64) -> Option<Beat> {
+        let find = |at: f64| {
+            let beat = self.beats[(at as i64).rem_euclid(BEATS as i64) as usize];
+            (beat.0 == at).then_some(beat.1)
+        };
         let mut at = to.ceil() - 1.0;
         for _ in 0..4 {
-            let beat = self.beats[(at as i64).rem_euclid(BEATS as i64) as usize];
-            if beat.0 == at {
-                return Some(beat);
+            if let Some(time) = find(at) {
+                return Some(Beat { at, time, matra: find(at - 1.0).map(|before| time - before) });
             }
             at -= 1.0;
         }
@@ -293,10 +464,12 @@ impl Follower {
 
     /// A sound at time `t` (seconds). `None` until there have been two.
     pub fn hear(&mut self, t: f64, source: Source) -> Option<Pulse> {
-        let manner = source.manner();
+        let mut manner = source.manner();
+        manner.blur_s *= self.ways.hands;
+        manner.blur *= self.ways.hands;
         // one finger can't tap twice in 60 ms; that is a bouncing key or an echo
         if t - self.last < 0.06 {
-            return self.pulse();
+            return self.said;
         }
         self.heard += 1;
         match self.heard {
@@ -309,7 +482,57 @@ impl Follower {
             _ => self.go_on(t, manner),
         }
         self.last = t;
-        self.pulse()
+        let theirs = self.theirs();
+        if let (Some(now), Some(before)) = (theirs, self.going) {
+            let once = f64::from(u8::from((now.at - before.at - 1.0).abs() < 0.01));
+            self.plain += self.ways.plainly * (once - self.plain);
+            let at = before.position(t);
+            self.doubt += self.ways.missed * ((at - at.round()).abs() - self.doubt);
+        }
+        self.going = theirs;
+        self.said = theirs.map(|p| self.answer(p));
+        self.said
+    }
+
+    /// Where we play, given where the player is going.
+    fn answer(&mut self, mut p: Pulse) -> Pulse {
+        if !self.together || self.hold == 0.0 {
+            return p;
+        }
+        let w = self.ways;
+        let trust = 1.0 / (1.0 + (self.doubt / w.blind).powi(4));
+        // one hurried tap says little about the tempo, unless it is far off; a small difference has to last
+        let apart = p.wish.1 / self.hold - 1.0;
+        self.lasting += w.average * (apart - self.lasting);
+        let once = give(apart * apart, w.at_once * w.at_once, 0.0) * apart;
+        let slow = give(self.lasting * self.lasting, w.lasting * w.lasting, 0.0) * self.lasting;
+        let held = if once.abs() > slow.abs() { once } else { slow };
+        // somebody who leads is simply followed
+        let share = ((p.leads - w.leads_no) / (w.leads_yes - w.leads_no)).clamp(0.0, 1.0);
+        let go = trust * (held + share * (apart - held));
+        self.hold *= 1.0 + go;
+        self.lasting -= go;
+        // small moves are lent, not given: without this every little push would stay, and they add up
+        let gone = self.hold / self.home - 1.0;
+        if gone.abs() > w.moved {
+            self.home = self.hold;
+        } else {
+            self.hold -= (1.0 - share) * w.back * gone * self.home;
+        }
+        // the place is compared where it was heard. Compared at the next matra it would carry the difference in tempo with it, and
+        // someone who copies our tempo would push us faster and faster
+        let kept = self.ours.1 + (p.at - 1.0 - self.ours.0) * self.hold;
+        let apart = p.time - p.matra - kept;
+        let held = give(apart / self.hold, w.clear, w.least) * apart;
+        let theirs = p.wish.0 - kept - self.hold;
+        p.time = kept + self.hold + trust * (held + share * (theirs - held));
+        p.matra = self.hold;
+        p
+    }
+
+    /// Where our beat should be, as well as it is known now.
+    pub fn pulse(&self) -> Option<Pulse> {
+        self.said
     }
 
     /// Two sounds: a first guess at the matra.
@@ -325,8 +548,9 @@ impl Follower {
         let r = manner.blur_s.powi(2) + (manner.blur * matra).powi(2);
         let mut s = Story::NONE;
         s.at = 1.0;
-        s.x = [t, matra, 0.0];
-        s.p = [[r, r, 0.0], [r, 2.0 * r + (0.06 * matra).powi(2), 0.0], [0.0; 3]];
+        s.x = [t, matra, 0.0, 0.0];
+        s.p[0][..2].copy_from_slice(&[r, r]);
+        s.p[1][..2].copy_from_slice(&[r, 2.0 * r + (0.06 * matra).powi(2)]);
         s.fit = 0.0;
         self.stories[0] = s;
         self.count = 1;
@@ -335,14 +559,21 @@ impl Follower {
         }
     }
 
-    fn go_on(&mut self, t: f64, manner: Manner) {
+    fn go_on(&mut self, t: f64, mut manner: Manner) {
+        // someone who has played every matra once so far is not likely to leave one out now
+        let rare = 1.0 - self.ways.plain * self.plain;
+        manner.skip *= rare;
+        manner.half *= rare;
+        manner.third *= rare;
+        manner.quarter *= rare;
         core::mem::swap(&mut self.stories, &mut self.next);
         let before = self.count;
         self.count = 0;
         let mut best = f64::NEG_INFINITY;
+        let (moods, turn_ln, ways) = (self.ways.moods(), self.ways.turn.ln(), self.ways);
         for i in 0..before {
             let s = self.next[i];
-            let matra = s.x[1];
+            let matra = s.matra();
             let r = manner.blur_s.powi(2) + (manner.blur * matra).powi(2);
             // it had nothing to do with the pulse
             let mut stray = s;
@@ -370,19 +601,19 @@ impl Follower {
                 let silent = ((to - s.at).ceil() - 1.0).max(0.0);
                 let chance = share.ln() + silent * manner.skip.ln();
                 let beat = if self.together { self.beat_before(to) } else { None };
-                let kinds = if beat.is_some() { PULLS.len() } else { 1 };
+                let kinds = if beat.is_some() { KINDS } else { 1 };
                 for turn in 0..kinds {
                     let mut kind = s;
-                    kind.pull = (s.pull + turn) % PULLS.len();
-                    let turned = if turn == 0 { 0.0 } else { TURN.ln() };
-                    for &(often, change) in &MOODS {
+                    kind.pull = (s.pull + turn) % KINDS;
+                    let turned = if turn == 0 { 0.0 } else { turn_ln };
+                    for &mood in &moods {
                         let mut c = kind;
-                        c.fit += chance + turned + often.ln();
+                        c.fit += chance + turned + mood.often;
                         if c.fit + 6.0 < best - HOPELESS {
                             continue;
                         }
-                        let c = c.carried(to, change, beat).hears(t, r);
-                        if c.x[1] > MATRA.0 && c.x[1] < MATRA.1 && c.fit.is_finite() {
+                        let c = c.carried(to, mood, beat, &ways).hears(t, r);
+                        if c.x[1] > MATRA.0 && c.matra() > MATRA.0 && c.x[1] < MATRA.1 && c.fit.is_finite() {
                             self.keep(c, &mut best);
                         }
                     }
@@ -406,15 +637,16 @@ impl Follower {
                 && (s.at - new.at).abs() < 1e-6
                 && (s.x[0] - new.x[0]).abs() < 0.02 * s.x[1]
                 && (s.x[1] - new.x[1]).abs() < 0.02 * s.x[1]
+                && (s.x[3] - new.x[3]).abs() < 0.01 * s.x[1]
             {
                 // two that agree on the place and nearly on the time are one, a little less sure
                 let top = s.fit.max(new.fit);
                 let (a, b) = ((s.fit - top).exp(), (new.fit - top).exp());
                 let (a, b) = (a / (a + b), b / (a + b));
-                let d = [new.x[0] - s.x[0], new.x[1] - s.x[1], new.x[2] - s.x[2]];
-                for i in 0..3 {
+                let d: [f64; PARTS] = core::array::from_fn(|i| new.x[i] - s.x[i]);
+                for i in 0..PARTS {
                     s.x[i] += b * d[i];
-                    for j in 0..3 {
+                    for j in 0..PARTS {
                         s.p[i][j] = a * s.p[i][j] + b * new.p[i][j] + a * b * d[i] * d[j];
                     }
                 }
@@ -437,23 +669,28 @@ impl Follower {
         *best = best.max(new.fit);
     }
 
-    /// The pulse, as well as it is known now.
-    pub fn pulse(&self) -> Option<Pulse> {
+    /// Where the player is going.
+    fn theirs(&self) -> Option<Pulse> {
         let stories = &self.stories[..self.count];
         let best = stories.iter().max_by(|a, b| a.fit.total_cmp(&b.fit))?;
         let ahead = best.at.floor() + 1.0;
         let when = best.time_of(ahead);
         let (mut total, mut agree, mut time, mut matra, mut habit, mut leads) = (0.0, 0.0, 0.0, 0.0, 0.0, 0.0);
+        let mut led = [0.0; 2];
         for s in stories {
             let w = s.fit.exp();
             total += w;
             let theirs = s.time_of(ahead);
-            if (theirs - when).abs() < 0.10 * best.x[1] && (s.x[1] / best.x[1] - 1.0).abs() < 0.10 {
+            if (theirs - when).abs() < 0.10 * best.matra() && (s.matra() / best.matra() - 1.0).abs() < 0.10 {
                 agree += w;
                 time += w * theirs;
-                matra += w * s.x[1];
+                matra += w * s.matra();
                 habit += w * s.x[2];
-                leads += w * (1.0 - PULLS[s.pull].0);
+                if s.pull != ALONG {
+                    leads += w;
+                    led[0] += w * theirs;
+                    led[1] += w * s.matra();
+                }
             }
         }
         Some(Pulse {
@@ -463,6 +700,7 @@ impl Follower {
             sure: agree / total,
             habit: habit / agree,
             leads: leads / agree,
+            wish: if leads > 1e-6 * agree { (led[0] / leads, led[1] / leads) } else { (time / agree, matra / agree) },
         })
     }
 }

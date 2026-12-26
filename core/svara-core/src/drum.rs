@@ -2,8 +2,8 @@
 //!
 //! Each drum head is a handful of modes that ring and die away. A stroke puts energy into some of them and rests a finger on
 //! others, so a ringing Na is really choked by the dry Ti that follows, as on the skin. The black patch of the dayan makes its
-//! first modes stand in whole-number steps (Raman, 1934), which is why this drum can be tuned to a note at all: here, to the
-//! player's Sa.
+//! first modes stand in nearly whole-number steps (Raman, 1934), which is why this drum can be tuned to a note at all: here, to
+//! the player's Sa. How strongly each mode speaks and how long it rings was measured on a recorded tabla.
 
 use crate::taal::{Bol, Left, Right};
 
@@ -143,55 +143,58 @@ pub struct Tabla {
     rate: f32,
     right: Head,
     left: Head,
-    /// First mode of the dayan, in hertz.
+    /// The note of the dayan, in hertz.
     high: f32,
     /// Resting pitch of the bayan, in hertz.
     low: f32,
-    /// The heel of the left hand: how far up it presses the note now, and where it is going.
-    press: (f32, f32, f32),
+    /// The heel of the left hand: how far up it pressed the note, and how long ago, in seconds.
+    press: f32,
+    pressed: f32,
 }
 
+// Fitted to a recorded tabla (mmiron's kit, CC0, freesound.org pack 8162, two or three takes of each stroke) by the search in
+// `backend/ml/src/svara_ml/strokes.py`, which also measures how far each lands from the recordings.
 const NA: Touch = Touch {
-    gives: [0.05, 0.62, 0.50, 0.17, 0.10, 0.06, 0.035, 0.02, 0.01],
-    rings: [0.05, 0.42, 0.33, 0.18, 0.11, 0.07, 0.05, 0.04, 0.03],
-    contact: 0.0007,
-    noise: (0.30, 0.0028, 4200.0),
+    gives: [0.0493, 0.0239, 0.2708, 0.2239, 0.0609, 0.012, 0.1388, 0.0907, 0.1609],
+    rings: [0.1727, 0.2105, 0.0644, 0.0428, 0.0051, 0.0162, 0.0209, 0.0095, 0.0082],
+    contact: 0.0003,
+    noise: (0.358, 0.005, 1944.0),
 };
 const TIN: Touch = Touch {
-    gives: [0.34, 0.50, 0.16, 0.06, 0.03, 0.015, 0.0, 0.0, 0.0],
-    rings: [0.38, 0.50, 0.30, 0.14, 0.08, 0.05, 0.04, 0.03, 0.03],
-    contact: 0.0014,
-    noise: (0.10, 0.0030, 2600.0),
+    gives: [0.6641, 0.0529, 0.0373, 0.0705, 0.0014, 0.0052, 0.0573, 0.0304, 0.0344],
+    rings: [0.0054, 0.2926, 0.0401, 0.0332, 0.0037, 0.0392, 0.0186, 0.0101, 0.0127],
+    contact: 0.0004,
+    noise: (0.337, 0.0054, 2232.0),
 };
 const TUN: Touch = Touch {
-    gives: [0.95, 0.10, 0.08, 0.03, 0.02, 0.0, 0.0, 0.0, 0.0],
-    rings: [0.55, 0.22, 0.16, 0.10, 0.06, 0.04, 0.03, 0.03, 0.03],
-    contact: 0.0022,
-    noise: (0.07, 0.0040, 1800.0),
+    gives: [0.7746, 0.0472, 0.5574, 0.2456, 0.1889, 0.8219, 0.052, 0.0142, 0.751],
+    rings: [0.3256, 0.4217, 0.0699, 0.0366, 0.0086, 0.0236, 0.0067, 0.0125, 0.0205],
+    contact: 0.002,
+    noise: (0.274, 0.0059, 1343.0),
 };
 const TE: Touch = Touch {
-    gives: [0.42, 0.30, 0.26, 0.20, 0.14, 0.09, 0.05, 0.03, 0.02],
-    rings: [0.014, 0.013, 0.011, 0.009, 0.008, 0.007, 0.006, 0.005, 0.005],
-    contact: 0.0009,
-    noise: (0.42, 0.0060, 1500.0),
+    gives: [0.4693, 0.0645, 0.0968, 0.0388, 0.0645, 0.0181, 0.0722, 0.098, 0.0369],
+    rings: [0.0058, 0.0045, 0.0061, 0.0047, 0.01, 0.0176, 0.0059, 0.0065, 0.0094],
+    contact: 0.0003,
+    noise: (0.182, 0.0045, 1917.0),
 };
 const RE: Touch = Touch {
-    gives: [0.30, 0.26, 0.22, 0.14, 0.10, 0.06, 0.03, 0.02, 0.01],
-    rings: [0.012, 0.011, 0.010, 0.008, 0.007, 0.006, 0.005, 0.005, 0.005],
-    contact: 0.0008,
-    noise: (0.30, 0.0045, 2100.0),
+    gives: [0.4846, 0.0051, 0.0425, 0.0348, 0.0325, 0.2549, 0.0701, 0.3754, 0.0034],
+    rings: [0.0106, 0.0283, 0.0214, 0.003, 0.0106, 0.0151, 0.0344, 0.0088, 0.0043],
+    contact: 0.0009,
+    noise: (0.211, 0.0105, 1217.0),
 };
 const GE: Touch = Touch {
-    gives: [1.35, 0.30, 0.16, 0.09, 0.05, 0.03, 0.02, 0.0, 0.0],
-    rings: [0.46, 0.16, 0.09, 0.05, 0.03, 0.02, 0.02, 0.02, 0.02],
-    contact: 0.0030,
-    noise: (0.12, 0.0050, 900.0),
+    gives: [0.6802, 0.0351, 0.1157, 1.8606, 0.1296, 0.0363, 0.1399, 0.0872, 1.0878],
+    rings: [0.2596, 0.687, 0.2695, 0.0581, 0.2308, 0.0425, 0.0806, 0.119, 0.0345],
+    contact: 0.0037,
+    noise: (0.663, 0.0066, 736.0),
 };
 const KA: Touch = Touch {
-    gives: [0.40, 0.34, 0.26, 0.20, 0.12, 0.08, 0.05, 0.03, 0.02],
-    rings: [0.018, 0.016, 0.013, 0.011, 0.010, 0.008, 0.007, 0.006, 0.005],
-    contact: 0.0012,
-    noise: (0.50, 0.0085, 1050.0),
+    gives: [0.5308, 0.0711, 0.0272, 0.0103, 0.0714, 0.0159, 0.0458, 0.0543, 0.2589],
+    rings: [0.0109, 0.0141, 0.0177, 0.0045, 0.003, 0.0203, 0.0105, 0.0074, 0.0087],
+    contact: 0.0009,
+    noise: (0.216, 0.0117, 864.0),
 };
 
 impl Tabla {
@@ -199,17 +202,18 @@ impl Tabla {
     pub fn new(rate: f32, sa: f32) -> Self {
         let mut t = Self {
             rate,
-            right: Head::new([1.0, 2.0, 3.0, 4.01, 5.03, 6.06, 7.10, 8.2, 9.3], 0x5a17),
-            left: Head::new([1.0, 1.72, 2.41, 3.05, 3.78, 4.6, 5.4, 6.3, 7.2], 0x9e37),
+            right: Head::new([1.125, 2.0, 3.0, 4.06, 4.83, 5.22, 6.2, 7.4, 9.4], 0x5a17),
+            left: Head::new([1.0, 1.9, 2.82, 3.02, 3.68, 4.03, 4.8, 5.02, 6.2], 0x9e37),
             high: 0.0,
             low: 0.0,
-            press: (0.0, 0.0, 0.0),
+            press: 0.0,
+            pressed: 1.0,
         };
         t.tune(sa);
         t
     }
 
-    /// Tunes the ring of the dayan to the octave of `sa` that suits a real drum, and the bayan near the Sa two octaves below.
+    /// Tunes the ring of the dayan to the octave of `sa` that suits a real drum, and the bayan below it as on the drums we measured.
     pub fn tune(&mut self, sa: f32) {
         let mut ring = sa;
         while ring < 246.0 {
@@ -218,18 +222,15 @@ impl Tabla {
         while ring >= 492.0 {
             ring *= 0.5;
         }
-        // what we hear as the drum's note is its second mode
-        self.high = ring / 2.0;
-        let mut low = ring;
-        while low > 112.0 {
-            low *= 0.5;
-        }
-        self.low = low;
+        // on the recorded drum (Sa near C#4) the ringing modes stand at 2, 3 and 4 times the note itself
+        self.high = ring;
+        // the recorded bayan rests a twelfth below the dayan; on a high one that is too high for a bayan
+        self.low = if ring < 354.0 { ring / 3.0 } else { ring / 4.0 };
     }
 
     /// The note the dayan rings at, in hertz.
     pub fn note(&self) -> f32 {
-        self.high * 2.0
+        self.high
     }
 
     /// One stroke, now.
@@ -249,8 +250,9 @@ impl Tabla {
             Left::None => {}
             Left::Ge => {
                 self.left.strike(&GE, force, self.rate);
-                // the heel presses in just after the stroke and lets go: the wah of the bayan
-                self.press = (-0.10, 0.22 + 0.20 * force, 0.0);
+                // the heel is pressed in when the finger lands, and lets go: the note falls from about 122 to 92 Hz
+                self.press = 0.08 + 0.26 * force;
+                self.pressed = 0.0;
             }
             Left::Ka => self.left.strike(&KA, force, self.rate),
         }
@@ -263,14 +265,11 @@ impl Tabla {
         let mut low = [0.0f32; 128];
         let n = left.len();
         self.right.ring(&mut high[..n], self.high, self.high, self.rate);
-        let from = self.low * (1.0 + self.press.0);
-        let dt = n as f32 / self.rate;
-        self.press.2 += dt;
-        // press in over 90 ms, let go over 300
-        let goal = if self.press.2 < 0.11 { self.press.1 } else { 0.0 };
-        let speed = if self.press.2 < 0.11 { 0.045 } else { 0.16 };
-        self.press.0 += (goal - self.press.0) * (1.0 - (-dt / speed).exp());
-        self.left.ring(&mut low[..n], from, self.low * (1.0 + self.press.0), self.rate);
+        // held for a tenth of a second, then let go
+        let bent = |since: f32| 1.0 + self.press * (-(since - 0.10).max(0.0) / 0.09).exp();
+        let before = self.pressed;
+        self.pressed = (before + n as f32 / self.rate).min(10.0);
+        self.left.ring(&mut low[..n], self.low * bent(before), self.low * bent(self.pressed), self.rate);
         for i in 0..n {
             left[i] += 0.42 * high[i] + 0.72 * low[i];
             right[i] += 0.62 * high[i] + 0.50 * low[i];
@@ -309,17 +308,18 @@ mod tests {
     const TE_BOL: Bol = Bol { right: Right::Te, left: Left::None, word: 9 };
 
     #[test]
-    fn na_rings_at_sa_within_five_cents() {
+    fn na_rings_on_twice_and_three_times_sa_within_five_cents() {
         let x = render(NA_BOL, 0.5);
-        let mut best = (0.0, 0.0);
-        for cents in -60..=60 {
-            let hz = 277.18 * 2f32.powf(cents as f32 / 1200.0);
-            let v = at(&x[2400..], hz);
-            if v > best.1 {
-                best = (cents as f32, v);
+        for (times, from) in [(2.0, 4800), (3.0, 1200)] {
+            let mut best = (0.0, 0.0);
+            for cents in -60..=60 {
+                let v = at(&x[from..], times * 277.18 * 2f32.powf(cents as f32 / 1200.0));
+                if v > best.1 {
+                    best = (cents as f32, v);
+                }
             }
+            assert!(best.0.abs() <= 5.0, "{times}: {best:?}");
         }
-        assert!(best.0.abs() <= 5.0, "{best:?}");
     }
 
     #[test]
