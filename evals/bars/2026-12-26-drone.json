@@ -1,0 +1,22 @@
+{
+ "registered": "2026-12-26",
+ "source": "PLAN.md step 5 and PRD RY1 to RY3: practice with the tanpura coming out of a speaker, which none of the bars so far covers",
+ "rule": "Written before the measurement. Never edited: a deviation is a new dated file in this folder, with the reason, written before the next run.",
+ "seen_before": "On vocadito clips 1 to 10, which set the numbers, taking our own tones out of the microphone (core/svara-core/src/own.rs) brought RPA over a drone 14 dB under the voice from about 76% to 97.4%, with 98.2% without a drone. Clips 11 to 40 had not been opened when this was written.",
+ "engine": "frontend/web/public/engine/svara.wasm, the file the app ships. One engine plays the tanpura and hears the microphone, block by block, as in the browser. The result names its hash.",
+ "data": "vocadito (Bittner et al. 2021, Zenodo 5578807, CC BY 4.0), clips 11 to 40, once. The tanpura is tuned to the note the singer sings most, the hardest case. Two seconds pass before the singing begins.",
+ "echo": "Made up: a small speaker without lows, six early echoes and a tail of a third of a second, 50, 90 or 170 ms late. So this says what the method can do, not what a certain phone does. A real phone and a real laptop are measured separately and published beside it.",
+ "words": {
+  "RPA": "of the moments where someone sings, the share where the pitch is within 50 cents",
+  "false voice": "of the moments where nobody sings, the share where a pitch is given",
+  "a note nobody sang": "a held note of at least 0.3 s with singing under less than a fifth of it"
+ },
+ "bars": [
+  { "id": "D1", "what": "RPA with the drone 14 dB under the voice", "bar": "at least that of the same clips without a drone, minus 2.0 points" },
+  { "id": "D2", "what": "RPA with the drone 8 dB under the voice", "bar": "at least that without a drone, minus 4.0 points" },
+  { "id": "D3", "what": "False voice, 14 dB under", "bar": "at most that without a drone, plus 3.0 points" },
+  { "id": "D4", "what": "Notes nobody sang, 14 dB under", "bar": "at most 3 in the thirty clips together" },
+  { "id": "D5", "what": "RPA with the drone only in the player's headphones, so nothing comes back", "bar": "at least that without a drone, minus 0.5 points" }
+ ],
+ "also_published": "The same without taking our tones away, and the worst clip of each row"
+}
