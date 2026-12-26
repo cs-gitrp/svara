@@ -7,7 +7,7 @@ import sys
 from pathlib import Path
 
 LINK = re.compile(r"\]\((?!https?://|mailto:|#)([^)\s#]+)[^)]*\)")
-SKIP = {".venv", "node_modules", ".git", ".kaggle-out", ".scratch", "private", "target"}
+SKIP = {"data", ".venv", "node_modules", ".git", ".kaggle-out", ".scratch", "private", "target"}
 
 
 def broken_links(root: Path) -> list[str]:

@@ -33,3 +33,5 @@ next-env.d.ts
 # films and frames of other people's work, kept only on this PC
 /docs/design-research/frames/
 /.scratch/
+# written again by every `next dev`
+/frontend/web/AGENTS.md
