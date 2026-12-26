@@ -18,7 +18,19 @@ stays here so that anyone reading the plan sees the case against it too.
 | 11 | **"Practice apps get deleted in a week."** | Usually | The coach brings back *your* missed phrase from *your* guru, not a generic streak. Learners from the first demo, watched, not surveyed | Nobody returns on day 7 and we don't change anything |
 | 12 | **"You can't judge this music yourself."** | Partly | Rules are cited, variants kept, a person approves each, failures are listened to, and musicians among the learners can mark any answer wrong | A musician finds a wrong rule stated as fact |
 
-**The claim, once step A1 has checked it again:** "I found no other app whose tabla follows your tempo, that tells you
-which note the raga forbids, or that finds your guru's phrase when you sing it. And here is how often each of those is right."
+**The claim, checked on 26 Dec 2026:** "I found no Indian music app that says its tabla follows your tempo, and none that finds a phrase
+in your own recordings when you sing it. And here is how often each of those is right."
+
+## Second round, the same day: the rivals had moved
+
+Step A1 read about forty products and papers. Three things we called ours were already somebody's.
+
+| The attack | What is true in it | What changed |
+|---|---|---|
+| **"Naad AI already is your centre."** | Close. One developer's open project, six weeks old: raag rules with times, paltas from your weak notes, a plan that cites them, a guru's phrase. It publishes its numbers | It is now the rival we measure against first, on the same clips. Raga feedback alone is no longer a reason for Svara to exist. Following is, and so is the phrase that joins the class, the practice and tomorrow |
+| **"Your honest 'can't tell yet' exists too."** | Yes, twelveswaras, with calibrated confidence | The claim is gone. What stays is a harder promise: a set that holds the right raga nine times in ten *at each length*, tested in rooms, for Hindustani |
+| **"Following is from 2007, and Google does it now."** | Yes, in a lab and on a Mac | We never say the idea is new. Published numbers become our targets: B-Keeper needed about 13 s to settle on a drummer going from 120 to 150. SingNet finds a pop singer's beat 58% of the time, so a singer without claps is expected to be hard |
+| **"Two shop apps may do it together."** | Perhaps: Timml hears a voice and shares its tempo with iTablaPro over Ableton Link. Nobody was found doing it | We say "no app does it by itself". To be tried on an iPhone |
+| **"Then what is left that nobody can copy in a month?"** | No single feature. The measuring, the feel of the thing in the hand, and the joined path | So the first screen is the tabla that follows you, it has to feel better than anything else in this field, and every number is public |
 
 **What this project does not claim:** first, only, best, or any number without the file it came from.

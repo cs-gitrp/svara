@@ -68,7 +68,7 @@ slice comes first** (Phase 1: every demo segment, thin); then depth in layers, e
 | A1 | Check the competitors by hand: NaadSadhana first (videos of it in use, its site and changelog, a borrowed iPhone if there is one): does it follow *tempo*, or only pitch? Then Tirkit and iTabla Sangat | PRD §12, README and DEFENSE 12b say only what was seen, with dates |
 | A2 | Toolchain on E: (this PC has no Rust and no Visual Studio build tools): try the GNU host toolchain with `RUSTUP_HOME` and `CARGO_HOME` on E:, the WASM target, and the Python build; whatever won't link here is built by GitHub Actions | `svara-core` tests run from a clean shell, or the ADR says what only CI builds |
 
-- [ ] Competitors checked by hand; claims corrected
+- [x] Competitors read and claims corrected (26 Dec; [rivals](../research/rivals-2026-12.md)). Still open: NaadSadhana, and Timml with iTablaPro, on an iPhone
 - [ ] Rust, WASM and Python builds work here or in CI
 
 ## Phase 1: The 60-second demo slice (days 7-24)
