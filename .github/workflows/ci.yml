@@ -43,6 +43,8 @@ jobs:
           key: engine-${{ hashFiles('core/Cargo.lock', 'core/**/*.rs') }}
           restore-keys: engine-
       - run: bash core/check.sh
+      - uses: astral-sh/setup-uv@v6
+      - run: bash core/schema.sh --check # the phrase is the same in Rust, TypeScript and Python
       - run: bash core/build.sh --check # the committed WASM belongs to these sources
       - run: bash core/build.sh # and they still build
 

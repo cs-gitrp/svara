@@ -1,0 +1,26 @@
+[package]
+name = "svara-schema"
+description = "The phrase: the one object every part of Svara passes around, and the rules about who may do what with it."
+version.workspace = true
+edition.workspace = true
+license-file.workspace = true
+publish.workspace = true
+
+[features]
+# writes the JSON Schema and the TypeScript types; nothing that ships needs it
+export = ["dep:schemars", "dep:serde_json"]
+
+[dependencies]
+schemars = { version = "1", optional = true }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["float_roundtrip"], optional = true }
+
+[dev-dependencies]
+serde_json = { version = "1", features = ["float_roundtrip"] }
+
+[[bin]]
+name = "export"
+required-features = ["export"]
+
+[lints]
+workspace = true

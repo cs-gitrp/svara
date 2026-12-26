@@ -1,0 +1,526 @@
+{
+  "$defs": {
+    "Beat": {
+      "additionalProperties": false,
+      "description": "One moment whose place in the cycle is known.",
+      "properties": {
+        "at_ms": {
+          "description": "When.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "tick": {
+          "description": "Where: twenty-fourths of a matra from the sam the phrase's first cycle began with.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "at_ms",
+        "tick"
+      ],
+      "type": "object"
+    },
+    "Contour": {
+      "additionalProperties": false,
+      "description": "The melody as it was sung: one point every ten milliseconds. The glides are here, before anyone calls them notes.",
+      "properties": {
+        "cents": {
+          "description": "Cents from Sa; null where nobody sings.",
+          "items": {
+            "format": "int32",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "type": "array"
+        },
+        "db": {
+          "description": "How loud, in decibels under full scale (0 is the loudest there is).",
+          "items": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "cents",
+        "db"
+      ],
+      "type": "object"
+    },
+    "Doubt": {
+      "description": "How sure we are of a raga.",
+      "oneOf": [
+        {
+          "const": "cant_tell",
+          "description": "It could be too many things.",
+          "type": "string"
+        },
+        {
+          "const": "narrowing",
+          "description": "It is one of these few.",
+          "type": "string"
+        },
+        {
+          "const": "sure",
+          "description": "It is this one, at the promised rate of being right.",
+          "type": "string"
+        },
+        {
+          "const": "told",
+          "description": "Somebody who knows said so: a teacher, a label, the person who sang it.",
+          "type": "string"
+        }
+      ]
+    },
+    "Kind": {
+      "description": "Where a phrase was heard.",
+      "oneOf": [
+        {
+          "const": "mic",
+          "description": "The microphone: you, or the concert you are sitting in.",
+          "type": "string"
+        },
+        {
+          "const": "tab",
+          "description": "A browser tab that is playing.",
+          "type": "string"
+        },
+        {
+          "const": "upload",
+          "description": "A recording you gave us.",
+          "type": "string"
+        },
+        {
+          "const": "lesson",
+          "description": "A class with your guru.",
+          "type": "string"
+        },
+        {
+          "const": "clip",
+          "description": "One of Svara's own clips.",
+          "type": "string"
+        },
+        {
+          "const": "generated",
+          "description": "Made by Svara, note by note.",
+          "type": "string"
+        }
+      ]
+    },
+    "Ornament": {
+      "additionalProperties": false,
+      "description": "A movement the contour shows, given its name.",
+      "properties": {
+        "end_ms": {
+          "description": "When it ends.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "from_cents": {
+          "description": "The lowest or first place it touches, in cents from Sa.",
+          "format": "int16",
+          "maximum": 32767,
+          "minimum": -32768,
+          "type": "integer"
+        },
+        "kind": {
+          "$ref": "#/$defs/OrnamentKind",
+          "description": "Which."
+        },
+        "per_minute": {
+          "description": "Swings a minute, for the ones that swing.",
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "start_ms": {
+          "description": "When it begins.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "to_cents": {
+          "description": "The highest or last.",
+          "format": "int16",
+          "maximum": 32767,
+          "minimum": -32768,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "kind",
+        "start_ms",
+        "end_ms",
+        "from_cents",
+        "to_cents"
+      ],
+      "type": "object"
+    },
+    "OrnamentKind": {
+      "description": "The kinds of movement we name.",
+      "oneOf": [
+        {
+          "const": "meend",
+          "description": "A glide from one note to another.",
+          "type": "string"
+        },
+        {
+          "const": "andolan",
+          "description": "A slow swing on one note.",
+          "type": "string"
+        },
+        {
+          "const": "kan",
+          "description": "A touch of a neighbour on the way in.",
+          "type": "string"
+        },
+        {
+          "const": "murki",
+          "description": "A quick turn through a few notes.",
+          "type": "string"
+        },
+        {
+          "const": "gamak",
+          "description": "A heavy, fast shake.",
+          "type": "string"
+        },
+        {
+          "const": "khatka",
+          "description": "A fast cluster around one note.",
+          "type": "string"
+        }
+      ]
+    },
+    "Owner": {
+      "description": "Whose music it is.",
+      "oneOf": [
+        {
+          "const": "me",
+          "description": "The person using Svara.",
+          "type": "string"
+        },
+        {
+          "const": "other",
+          "description": "Anyone else: a guru, a singer on stage, the makers of a song.",
+          "type": "string"
+        },
+        {
+          "const": "svara",
+          "description": "Us.",
+          "type": "string"
+        }
+      ]
+    },
+    "Raga": {
+      "additionalProperties": false,
+      "description": "One raga it could be.",
+      "properties": {
+        "p": {
+          "description": "The model's probability.",
+          "format": "double",
+          "type": "number"
+        },
+        "raga": {
+          "description": "Its id in the raga files.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "raga",
+        "p"
+      ],
+      "type": "object"
+    },
+    "RagaSet": {
+      "additionalProperties": false,
+      "description": "The ragas it could be. \"Can't tell yet\" is one of the answers.",
+      "properties": {
+        "doubt": {
+          "$ref": "#/$defs/Doubt",
+          "description": "How sure."
+        },
+        "heard_ms": {
+          "description": "How much music this rests on, which is often more than the phrase.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "members": {
+          "description": "The likeliest first. Empty when it can't be told at all.",
+          "items": {
+            "$ref": "#/$defs/Raga"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "doubt",
+        "members",
+        "heard_ms"
+      ],
+      "type": "object"
+    },
+    "Rights": {
+      "additionalProperties": false,
+      "description": "What may be done with a phrase. Practising is always allowed.",
+      "properties": {
+        "export": {
+          "description": "Write it out as notes, for your own use.",
+          "type": "boolean"
+        },
+        "save": {
+          "description": "Keep it.",
+          "type": "boolean"
+        },
+        "send": {
+          "description": "Show its notes to an assistant.",
+          "type": "boolean"
+        },
+        "share": {
+          "description": "Let someone else have it.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "save",
+        "export",
+        "share",
+        "send"
+      ],
+      "type": "object"
+    },
+    "Source": {
+      "additionalProperties": false,
+      "description": "Where it was heard, so it can always be traced back.",
+      "properties": {
+        "at_ms": {
+          "description": "Where in that recording it begins.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "kind": {
+          "$ref": "#/$defs/Kind",
+          "description": "Where."
+        },
+        "of": {
+          "description": "The recording, class or clip it comes from, if we keep it.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "owner": {
+          "$ref": "#/$defs/Owner",
+          "description": "Whose music it is."
+        },
+        "sa_hz": {
+          "description": "The Sa it was sung in, in hertz. This never changes, however far the phrase travels.",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "kind",
+        "owner",
+        "sa_hz",
+        "at_ms"
+      ],
+      "type": "object"
+    },
+    "Swara": {
+      "additionalProperties": false,
+      "description": "One note, held or passed through.",
+      "properties": {
+        "end_ms": {
+          "description": "When it ends.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "held": {
+          "description": "Whether it was held. A note only touched on the way is false.",
+          "type": "boolean"
+        },
+        "name": {
+          "$ref": "#/$defs/SwaraName",
+          "description": "Which."
+        },
+        "octave": {
+          "description": "The octave: -1 mandra, 0 madhya, 1 taar.",
+          "format": "int8",
+          "maximum": 127,
+          "minimum": -128,
+          "type": "integer"
+        },
+        "off_cents": {
+          "description": "How far its middle was from the even-tempered place, in cents. A description, not a mistake: ragas move their notes.",
+          "format": "int16",
+          "maximum": 32767,
+          "minimum": -32768,
+          "type": "integer"
+        },
+        "start_ms": {
+          "description": "When it begins.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "name",
+        "octave",
+        "start_ms",
+        "end_ms",
+        "off_cents",
+        "held"
+      ],
+      "type": "object"
+    },
+    "SwaraName": {
+      "description": "The twelve places in an octave. Small letters are komal, except Ma: `m` is the natural one and `M` the sharp one.",
+      "enum": [
+        "S",
+        "r",
+        "R",
+        "g",
+        "G",
+        "m",
+        "M",
+        "P",
+        "d",
+        "D",
+        "n",
+        "N"
+      ],
+      "type": "string"
+    },
+    "Timing": {
+      "additionalProperties": false,
+      "description": "Where the phrase stands in its taal. With this it can be sung faster or slower and still land.",
+      "properties": {
+        "beats": {
+          "description": "At least two, in order. Between two of them time runs evenly.",
+          "items": {
+            "$ref": "#/$defs/Beat"
+          },
+          "type": "array"
+        },
+        "taal": {
+          "description": "The taal's id in the taal files.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "taal",
+        "beats"
+      ],
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "A phrase.",
+  "properties": {
+    "contour": {
+      "$ref": "#/$defs/Contour",
+      "description": "The melody."
+    },
+    "id": {
+      "description": "Its name for the machine.",
+      "type": "string"
+    },
+    "made_at": {
+      "description": "When it was made, in milliseconds since 1970.",
+      "format": "uint64",
+      "minimum": 0,
+      "type": "integer"
+    },
+    "ornaments": {
+      "description": "The movements in it, in order of their beginning.",
+      "items": {
+        "$ref": "#/$defs/Ornament"
+      },
+      "type": "array"
+    },
+    "parent": {
+      "description": "The phrase this one was made from.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "raga": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/RagaSet"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "The ragas it could be, if anyone has asked."
+    },
+    "rights": {
+      "$ref": "#/$defs/Rights",
+      "description": "What may be done with it."
+    },
+    "sa_hz": {
+      "description": "The Sa it is in now, in hertz.",
+      "format": "double",
+      "type": "number"
+    },
+    "source": {
+      "$ref": "#/$defs/Source",
+      "description": "Where it was heard."
+    },
+    "swaras": {
+      "description": "The notes in it, in order.",
+      "items": {
+        "$ref": "#/$defs/Swara"
+      },
+      "type": "array"
+    },
+    "timing": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Timing"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Where it stands in a taal, if it does."
+    },
+    "version": {
+      "description": "The version of this shape: 1.",
+      "format": "uint32",
+      "minimum": 0,
+      "type": "integer"
+    }
+  },
+  "required": [
+    "version",
+    "id",
+    "made_at",
+    "sa_hz",
+    "contour",
+    "swaras",
+    "ornaments",
+    "source",
+    "rights"
+  ],
+  "title": "Phrase",
+  "type": "object"
+}

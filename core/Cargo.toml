@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["svara-core", "svara-wasm"]
+members = ["svara-core", "svara-schema", "svara-wasm"]
 
 [workspace.package]
 version = "0.1.0"
