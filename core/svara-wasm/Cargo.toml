@@ -1,0 +1,16 @@
+[package]
+name = "svara-wasm"
+description = "svara-core for a web worklet and for the Python evals: numbers and pointers only, no imports."
+version.workspace = true
+edition.workspace = true
+license-file.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+svara-core = { path = "../svara-core" }
+
+[lints]
+workspace = true

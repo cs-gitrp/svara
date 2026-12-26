@@ -4,7 +4,7 @@
   use is in `core/`: `svara-core` (Rust), `svara-wasm` (its WASM face) and `svara-schema` (the shared types, `Phrase` first).
   At the top: `evals/bars/`, `results/`, `docs/`, `adr/`.
 - **Set up:** `cd backend && uv sync` (Python 3.12). Rust: stable, with the `wasm32-unknown-unknown` target.
-- **Check:** `bash backend/tools/check.sh`: lint, types, tests, bars, GPU ledger, links, sound sources. `core/` gets its own when it lands.
+- **Check:** `bash backend/tools/check.sh`: lint, types, tests, bars, GPU ledger, links, sound sources. `bash core/check.sh`: the engine.
 - **The audio thread is sacred.** Nothing in the worklet allocates, waits, logs or touches the network after it has started.
 - **One WASM file** runs in the browser and in the evals (ADR-0006). After a change in `core/`, rebuild it with `bash core/build.sh`
   and commit it: CI compares.
