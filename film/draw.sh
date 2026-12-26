@@ -9,8 +9,8 @@ name=blender-5.2.6-linux-x64
 if [ ! -x "$home/$name/blender" ]; then
   mkdir -p "$home"
   from=https://download.blender.org/release/Blender5.2
-  curl -sSf --retry 5 -o "$home/$name.tar.xz" "$from/$name.tar.xz"
-  (cd "$home" && curl -sSf --retry 5 "$from/blender-5.2.6.sha256" | grep "$name.tar.xz" | sha256sum -c -)
+  curl -sSf --retry 8 --retry-all-errors -o "$home/$name.tar.xz" "$from/$name.tar.xz"
+  (cd "$home" && curl -sSf --retry 8 --retry-all-errors "$from/blender-5.2.6.sha256" | grep "$name.tar.xz" | sha256sum -c -)
   tar -xf "$home/$name.tar.xz" -C "$home" && rm "$home/$name.tar.xz"
 fi
 sudo=$(command -v sudo || true)

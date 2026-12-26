@@ -62,6 +62,7 @@ def run(build: Callable[[float, bool], None], rate: int, look: str = "AgX - Punc
         scene.render.resolution_x, scene.render.resolution_y, scene.render.resolution_percentage = w, h, 100
         scene.view_settings.view_transform = "AgX"
         scene.view_settings.look = look
+        assert (scene.view_settings.view_transform, scene.view_settings.look) == ("AgX", look)  # one wrong machine would make the film flicker
         scene.render.image_settings.file_format = "PNG"
         scene.render.filepath = str(file)
         build(t, not o.no_fuzz)

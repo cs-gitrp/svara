@@ -1,9 +1,10 @@
-"""The girl as a puppet: wool felt, yarn hair, glass eyes, filmed the way stop-motion is, twelve pictures a second.
+"""The opening film: wool felt, yarn hair, glass eyes. She moves fifteen times a second, as puppets do; light and camera thirty.
 
-    blender -b --factory-startup -P film/puppet/scene.py -- OUT --frames 0:136 --size 1280x720 --samples 96 [--gpu] [--no-fuzz]
+    blender -b --factory-startup -P film/puppet/scene.py -- OUT --frames 0:705 --size 1280x720 --samples 96 [--gpu] [--no-fuzz]
 
-Every picture is made from nothing for its moment (acting.pose), so any frame can be made alone, on any machine. The
-wool is resettled each time, as fingers do between two pictures: that little restlessness is what stop-motion looks like.
+Every picture is made from nothing for its moment (story.pose), so any frame can be made alone, on any machine. The wool is
+resettled each time, as fingers do between two pictures: that little restlessness is what stop-motion looks like. The last
+picture looks into the horn from exactly where the page's own horn begins (frontend/web/src/room/gramophone.ts, JOIN).
 """
 
 from __future__ import annotations
@@ -15,23 +16,26 @@ from pathlib import Path
 import bpy
 import numpy as np
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-import acting
+sys.path[:0] = [str(Path(__file__).resolve().parents[1]), str(Path(__file__).resolve().parent)]
+from mathutils import Matrix
+
 import kit
+import story
+import things
 from blend import linear, run, towards
 from kit import turn
 
 V = np.array
-TWOS = 12  # pictures a second
+FPS, TWOS = 30, 15  # pictures a second, and how many of them she moves in
 
 
 # awake colour, and what it sleeps in: the room is the grey of a rainy day; she never loses her own warmth, only some of its light
 WOOL = {
     "skin": ("#c47546", "#a8745a"), "blush": ("#ea6a58", "#b26f66"), "hair": ("#23152f", "#241d30"), "hair2": ("#43265a", "#332a44"),
-    "frock": ("#f9b41c", "#a9afb4"), "frock2": ("#ff7a3c", "#8d97a3"), "trim": ("#ff5d73", "#b98f93"), "lip": ("#a8383e", "#8e4a4c"),
+    "frock": ("#ffb91f", "#a9afb4"), "trim": ("#ff2f94", "#b98f93"), "lip": ("#a8383e", "#8e4a4c"),
     "mouth": ("#4a0f22", "#3c1a2a"), "tongue": ("#ff6f7d", "#c9707a"), "tooth": ("#fff4e2", "#e9e4dc"), "brow": ("#23152f", "#241d30"),
-    "wall": ("#1f9e96", "#7e909c"), "floor": ("#f0705a", "#738390"), "table": ("#3d3a8c", "#46566a"), "box": ("#e8447a", "#7b8796"),
-    "box2": ("#ffc93c", "#a7b1ba"), "curtain": ("#ffd9c7", "#bcc7ce"), "clip": ("#19c3b0", "#5fa39c"),
+    "wall": ("#2fcdd0", "#7e909c"), "box": ("#ff2f94", "#7b8796"), "box2": ("#ffb91f", "#a7b1ba"), "pale": ("#fff1dc", "#bcc7ce"),
+    "clip": ("#12a897", "#5fa39c"), "dark": ("#20131f", "#22222c"), "boot": ("#12a897", "#6f8288"),
 }  # fmt: skip
 
 
@@ -59,7 +63,7 @@ class Set:
         # colour comes in from the horn outwards
         far = nodes.new("ShaderNodeVectorMath")
         far.operation = "DISTANCE"
-        far.inputs[1].default_value = (0.75, -0.1, 0.55)
+        far.inputs[1].default_value = (1.05, -0.1, 0.55)
         links.new(where.outputs["Position"], far.inputs[0])
         edge = nodes.new("ShaderNodeTexNoise")
         edge.inputs["Scale"].default_value = 2.2
@@ -71,7 +75,7 @@ class Set:
         links.new(far.outputs["Value"], add.inputs[2])
         reach = nodes.new("ShaderNodeMapRange")
         reach.interpolation_type = "SMOOTHSTEP"
-        front = self.wake * 5.4 - 0.4
+        front = self.wake * 8.0 - 0.4
         reach.inputs["From Min"].default_value = front + 0.75
         reach.inputs["From Max"].default_value = front - 0.15
         links.new(add.outputs[0], reach.inputs["Value"])
@@ -169,6 +173,17 @@ class Set:
             bpy.context.collection.objects.link(bpy.data.objects.new(f"coat {mat}", hair))
 
 
+class Turned:
+    """The same set, but everything put on it is turned round an upright line first."""
+
+    def __init__(self, on: Set, axis: np.ndarray, by: float) -> None:
+        self.on, self.axis, self.by = on, axis, turn(0, 0, by)
+        self.plain = on.plain
+
+    def put(self, name: str, shape: kit.Shape, mat: str | bpy.types.Material, hairs: int = 0, long: float = 0.035) -> None:
+        self.on.put(name, ((shape[0] - self.axis) @ self.by.T + self.axis, shape[1]), mat, hairs, long)
+
+
 def head_shape(p: np.ndarray) -> np.ndarray:
     """A child's head: a high round forehead, cheeks low and full, a small chin."""
     x, y, z = p[..., 0], p[..., 1], p[..., 2]
@@ -195,11 +210,14 @@ def patch(outline_az: np.ndarray, outline_el: np.ndarray, off: float, thick: flo
     return np.concatenate(rings), kit.grid(len(rings), len(outline_az))
 
 
-def girl(s: Set, p: dict[str, float]) -> None:
+def girl(on: Set, p: dict[str, float]) -> None:
     t = p["t"]
+    s = Turned(on, V([-0.98 + p["x"], 0, 0]), p["whirl"])
+    fling, stand = min(1.0, abs(p["fling"]) / 9), p["stand"]
     gen = np.random.default_rng(int(t * TWOS) + 50)
     tremble = 0.018 * p["shake"]
-    base = V([-0.98, 0.0, -1.18])
+    floor = V([-0.98 + p["x"], 0.0, -1.18])
+    base = floor + V([0, 0, 0.32 * stand + p["jump"]])
     rise = 0.34 * p["rise"]
     lean = p["lean"]
 
@@ -214,12 +232,12 @@ def girl(s: Set, p: dict[str, float]) -> None:
     a = np.linspace(0, 2 * np.pi, n, endpoint=False)
     down = np.linspace(0, 1, m)[:, None]
     fold = np.cos(9 * a + 1.3 * np.sin(2 * a))[None, :]
-    r = 0.155 + 0.17 * np.clip(down / 0.32, 0, 1) ** 0.8 + 0.36 * down**1.9 * (1 + 0.28 * max(0.0, p["lift"] * 2.4)) + 0.055 * down**1.6 * fold
+    r = 0.155 + 0.17 * np.clip(down / 0.32, 0, 1) ** 0.8 + (0.36 - 0.08 * stand + 0.30 * fling) * down**1.9 * (1 + 0.28 * float(np.clip(-p["lift"] * 2.4, -0.6, 1.0))) + 0.055 * down**1.6 * fold
     line = spine[::-1]
     swing = V([-1.1 * p["swing"], 0, 0])
     ring = np.stack([r * np.cos(a)[None], 0.82 * r * np.sin(a)[None], np.zeros((m, n))], axis=-1)
     frock = line[:, None, :] + ring + (down[..., None] ** 2) * swing
-    frock[..., 2] -= 0.10 * down**2.2 + 0.02 * down * fold
+    frock[..., 2] += (0.16 * fling + float(np.clip(-0.35 * p["lift"], -0.05, 0.12))) * down**2.4 - 0.10 * down**2.2 - 0.02 * down * fold
     s.put("frock", (frock.reshape(-1, 3), kit.grid(m, n)), "frock", 60000, 0.020)
     hem = frock[-1]
     s.put("hem", kit.tube(np.vstack([hem, hem[:2]]), 0.022, 10, caps=False), "trim", 5000, 0.022)
@@ -228,6 +246,21 @@ def girl(s: Set, p: dict[str, float]) -> None:
     for k in range(3):
         c = kit.smooth_line(V([hip, chest, neck]), 60)[52 - 9 * k]
         s.put(f"button{k}", kit.ball(c + V([0.03, -0.17 - 0.052 * k, 0]), V([0.032, 0.018, 0.032]), rows=10, around=16), s.plain("button", "#ff5d73", 0.25, coat=0.5))
+
+    # legs and boots, once she is up: she steps with the first beat of every three
+    if stand > 0.05:
+        step = (t - story.BLOOM) / (3 * story.BEAT)
+        for side in (-1, 1):
+            up = 0.10 * max(0.0, math.sin(math.pi * (step + 0.5 * (side + 1)))) * (1 - fling) * (t > story.BLOOM + 0.5)
+            air = p["jump"]
+            foot = floor + V([side * (0.13 + 0.10 * min(1.0, air * 3)), -0.02 - 0.5 * up + 0.30 * min(0.3, air), 0.085 + up + 0.80 * air])
+            top_ = hip + V([side * 0.11, 0, -0.02])
+            knee = (foot + top_) / 2 + V([side * 0.02, -0.06 - 0.5 * up, 0])
+            s.put(f"leg{side}", kit.tube(kit.smooth_line(V([top_, knee, foot + V([0, 0.02, 0.02])]), 14), 0.062, 14), "skin", 2200, 0.010)
+            tipped = turn(-0.9 * min(1.0, air * 3) - 1.5 * up, 0, side * 0.25)
+            s.put(f"boot{side}", kit.ball(foot + V([0, -0.045, -0.01]), V([0.092, 0.150, 0.080]), tipped, 16, 24), "boot", 2600, 0.016)
+            cuff_ = [foot + V([0.078 * math.cos(q), 0.02 + 0.078 * math.sin(q), 0.085]) for q in np.linspace(0, 2 * math.pi, 24)]
+            s.put(f"sock{side}", kit.tube(V(cuff_), 0.026, 10, caps=False), "pale", 900, 0.016)
 
     # the head
     shrug = p["shrug"]
@@ -254,7 +287,7 @@ def girl(s: Set, p: dict[str, float]) -> None:
     bead = s.plain("bead", "#120a18", 0.04, coat=1.0)
     for side in (-1, 1):
         ea, ee = side * 0.40, -0.045
-        if opened > 0.12:
+        if opened > 0.42:  # eyes are changed between two pictures, open or shut, as puppets' are
             h = 0.098 * opened * wide
             put(f"eye{side}", kit.ball(at(ea, ee, -0.010), V([0.074 * wide, 0.046, h]), turn(0, 0, side * 0.40), 24, 32), bead)
             put(f"light{side}", kit.ball(at(ea + 0.045, ee + 0.075 * opened, 0.046), V([0.020, 0.010, 0.022 * opened]), None, 10, 14), s.plain("light", "#ffffff", 0.3, glow=1.4))
@@ -304,7 +337,7 @@ def girl(s: Set, p: dict[str, float]) -> None:
                 put(f"tooth{x}", patch(wd * x + 0.052 * c, me + top * 0.66 - 0.030 + 0.040 * d, 0.014, 0.012), "tooth")
 
     # hair: locks of yarn from a parting, hanging, thrown by every move
-    away = look.T @ V([-0.9 * p["swing"], 0.0, -0.10 - 0.55 * p["lift"]])
+    away = look.T @ V([-0.9 * p["swing"], 0.0, -0.10 - 0.55 * float(np.clip(p["lift"], -0.5, 0.30))])
     away = away + V([0.26 * p["spin"], 0, 0])
     locks = 0
     for layer, (count, thick, out) in enumerate(((46, 0.072, 0.045), (40, 0.060, 0.085))):
@@ -326,7 +359,9 @@ def girl(s: Set, p: dict[str, float]) -> None:
             d = np.stack([np.sin(az_), -np.cos(az_)], axis=-1)
             pts[:, :2] += d * (0.05 * np.clip(u - 0.75, 0, 1) * 4)[:, None] * (0.4 if fringe else 1.0)
             loose = (u**2.2)[:, None] * (0.45 if fringe else 1.0)
-            pts = pts + loose * away * (0.8 + 0.5 * rough.random())
+            pts[:, :2] += d * loose * 0.42 * fling
+            pts[:, 2] += loose[:, 0] * 0.26 * fling
+            pts = pts + loose * (away * V([1, 1, 0.25 if fringe and away[2] < 0 else 1])) * (0.8 + 0.5 * rough.random())
             if fringe:
                 pts = pts + loose * V([0, -0.10, 0.34]) * p["puff"]
             pts[:, 0] += loose[:, 0] * 0.018 * rough.normal()
@@ -383,20 +418,36 @@ def girl(s: Set, p: dict[str, float]) -> None:
 
 
 def lacquer(s: Set, inside: bool) -> bpy.types.Material:
-    """The horn is painted metal, not brass: coral inside, a deep plum outside, and it wakes first."""
+    """The horn is painted metal, not brass: the page's own pink, and it wakes first."""
     name = "horn in" if inside else "horn out"
     if name in s.mats:
         return s.mats[name]
-    m = s.plain(name, "#ff5a4e" if inside else "#a62b6d", 0.28, coat=0.6)
-    b = m.node_tree.nodes["Principled BSDF"]
-    awake, asleep = linear("#ff5a4e" if inside else "#a62b6d"), linear("#8d8f9b" if inside else "#5b6478")
-    k = min(1.0, 0.22 + 1.9 * s.wake)
-    b.inputs["Base Color"].default_value = (*(asleep[i] + (awake[i] - asleep[i]) * k for i in range(3)), 1)
+    awake, asleep = ("#ff2f94", "#8d8f9b") if inside else ("#e01a78", "#5b6478")
+    m = s.plain(name, awake, 0.28, coat=0.6)
+    k = min(1.0, 0.16 + 2.0 * s.wake)
+    a, b = linear(asleep), linear(awake)
+    m.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (*(a[i] + (b[i] - a[i]) * k for i in range(3)), 1)
     return m
 
 
+# How the page's horn looks at us when it takes over: turned and tipped a little, one petal up. The same numbers are in gramophone.ts.
+YAW, PITCH, ROLL = -0.12, 0.11, -0.12 + 2.55 / 2 - math.pi / 7
+BACK = 1.10  # the page counts from here, in front of the throat
+FAR = 1.6  # how far the eye is from there at the end
+
+
+def to_us() -> np.ndarray:
+    cy, sy, cp, sp = math.cos(YAW), math.sin(YAW), math.cos(PITCH), math.sin(PITCH)
+    page = V([[cy, 0, sy], [sy * sp, cp, -cy * sp], [-sy * cp, sp, cy * cp]])
+    return V([[1, 0, 0], [0, 0, -1], [0, 1, 0]]) @ page @ turn(0, 0, ROLL)
+
+
+BOX = V([1.42, 0.25, -1.18])
+THROAT = BOX + V([0.44, 0.10, 1.30])
+
+
 def gramophone(s: Set, p: dict[str, float]) -> None:
-    base = V([1.12, 0.25, -1.18])
+    base = BOX
     # the box, a little felt-covered chest with a yellow line round it, and the record
     q = np.linspace(0, 2 * np.pi, 200, endpoint=False)
     square = lambda e: np.sign(np.cos(q)) * np.abs(np.cos(q)) ** e, lambda e: np.sign(np.sin(q)) * np.abs(np.sin(q)) ** e
@@ -416,38 +467,117 @@ def gramophone(s: Set, p: dict[str, float]) -> None:
     s.put("record", (np.concatenate(disc) @ tip.T + top, kit.grid(len(disc), 200)), s.plain("shellac", "#120c1c", 0.22, coat=0.8))
     s.put("label", kit.ball(top + V([0, 0, 0.008]), V([0.15, 0.14, 0.008]), None, 8, 40), "box2", 500, 0.010)
 
-    # the neck and the horn: it listens, so it can turn its head
+    # the arm with the needle: it waits beside the record, and comes down
+    gold = s.plain("gold", "#" + "".join(f"{round(a + (b - a) * min(1.0, 0.25 + 1.8 * s.wake)):02x}" for a, b in ((0xA7, 0xFF), (0xB1, 0xC2), (0xBA, 0x3A))), 0.3, coat=0.5)
+    down = story.ease((p["t"] - 0.08) / (story.NEEDLE - 0.08)) if p["t"] < story.NEEDLE + 0.1 else 1.0
+    bounce = 0.02 * math.exp(-14 * max(0.0, p["t"] - story.NEEDLE)) * abs(math.sin(24 * max(0.0, p["t"] - story.NEEDLE)))
+    arm = kit.smooth_line(V([(0.44, 0.22, 0.60), (0.44, 0.12, 0.86), (0.24, -0.16, 0.86), (0.02, -0.33, 0.80)]), 26)
+    u = np.linspace(0, 1, 26)[:, None] ** 1.5
+    arm = arm + u * V([0.16 * (1 - down), -0.02, 0.20 * (1 - down) + bounce]) + base
+    s.put("arm", kit.tube(arm, np.linspace(0.034, 0.022, 26), 12), gold)
+    head = arm[-1]
+    s.put("soundbox", kit.ball(head, V([0.085, 0.034, 0.085]), turn(0.15, 0, 0.35), 18, 28), gold)
+    s.put("needle", kit.tube(V([head + V([0, -0.01, -0.06]), head + V([-0.012, -0.015, -0.142])]), 0.007, 8), gold)
+
+    # the neck and the horn: it listens, so it can turn its head; and at the end it turns to us
     bow = 0.10 * p["horn"] + 0.012 * p["shake"]
-    face = turn(0, -0.98 + 0.20 * bow * 4, 0) @ turn(0.62, 0, 0)  # opens to the left, towards her, and a little to us
-    face = turn(0, 0, 0.30 * bow * 4) @ face
-    throat = base + V([0.44, 0.10, 1.30])
-    neck = kit.smooth_line(V([base + V([0.42, 0.20, 0.58]), base + V([0.60, 0.20, 0.86]), base + V([0.62, 0.16, 1.16]), throat, throat + face @ V([0, 0, 0.12])]), 40)
-    s.put("neck pipe", kit.tube(neck, np.linspace(0.045, 0.062, 40), 18), lacquer(s, False))
-    pulse = 1 + 0.030 * p["loud"] * (1.0 if p["t"] > acting.BLOOM else 0.35) + 0.010 * p["shake"]
-    pts, f = kit.horn(mouth=1.02 * pulse, long=1.12)
+    face = turn(0, 0, 0.30 * bow * 4) @ turn(0, -0.98 + 0.20 * bow * 4, 0) @ turn(0.62, 0, 0)  # opens to the left, towards her, and a little to us
+    turned = Matrix(face.tolist()).to_quaternion().slerp(Matrix(to_us().tolist()).to_quaternion(), p["faces"])
+    face = V(turned.to_matrix())
+    face /= np.linalg.norm(face, axis=0)
+    throat = THROAT
+    neck = kit.smooth_line(V([base + V([0.42, 0.20, 0.58]), base + V([0.62, 0.22, 0.86]), throat - face[:, 2] * 0.22, throat, throat + face[:, 2] * 0.12]), 44)
+    s.put("neck pipe", kit.tube(neck, np.linspace(0.045, 0.062, 44), 18), lacquer(s, False))
+    calm = 1 - p["faces"]
+    pulse = 1 + calm * (0.030 * p["loud"] * (1.0 if p["t"] > story.BLOOM else 0.35) + 0.010 * p["shake"])
+    pts, f = kit.horn(petals=7, around=224, mouth=pulse, long=1.35, deep=0.17 / 1.5)
     n = kit.normals((pts, f))
-    outside = (pts + n * -0.012) @ face.T + throat
     s.put("horn inside", (pts @ face.T + throat, f), lacquer(s, True))
-    s.put("horn outside", (outside, f[:, ::-1]), lacquer(s, False))
-    rim = pts.reshape(60, 216, 3)[-1] @ face.T + throat
-    s.put("rim", kit.tube(np.vstack([rim, rim[:2]]), 0.017, 10, caps=False), s.plain("rim", "#ffd45e" if s.wake > 0.4 else "#b8bec6", 0.3, coat=0.5))
+    s.put("horn outside", ((pts + n * -0.012) @ face.T + throat, f[:, ::-1]), lacquer(s, False))
+    rim = pts.reshape(60, 224, 3)[-1] @ face.T + throat
+    s.put("rim", kit.tube(np.vstack([rim, rim[:2]]), 0.020, 10, caps=False), gold)
+
+
+# (what, where it hangs, how big, turned): what comes down on threads when the music opens, and hangs in the page afterwards
+HANGS = [
+    ("tanpura", V([-2.86, 0.75, 0.52]), 0.46, -0.30), ("drums", V([-2.28, 1.25, 1.70]), 0.36, 0.0), ("cassette", V([1.72, 1.45, 2.06]), 0.31, 0.05),
+    ("record", V([0.36, 1.30, 1.72]), 0.34, 0.0), ("strip", V([2.92, 1.00, 1.42]), 0.38, 0.10), ("bells", V([3.12, 0.55, 0.30]), 0.36, 0.0),
+]  # fmt: skip
+PAINTS = {things.A: "box", things.B: "box2", things.DARK: "dark", things.PALE: "pale"}
+
+
+def hanging(s: Set, t: float) -> None:
+    for i, (name, at_, size, lean) in enumerate(HANGS):
+        u = t - story.BLOOM - 0.10 - 0.09 * i
+        if u < 0:
+            continue
+        drop = math.exp(-4.4 * u) * math.cos(7.6 * u)
+        nail = V([at_[0], at_[1], 5.2])
+        long = 5.2 - at_[2] - size - 3.4 * drop
+        swing = 0.075 * math.sin(2 * math.pi * u / 1.8 + 1.9 * i) * min(1.0, 0.4 + u) + 0.10 * drop
+        end = nail + long * V([math.sin(swing), 0, -math.cos(swing)])
+        rot = turn(0, lean - 1.6 * swing, 0)
+        middle = end - rot @ V([0, 0, size])
+        tops = [(-1.0, 0.0)]  # the highest point of what hangs: the thread is tied there
+
+        def put(shape: kit.Shape, paint: str, hairs: int = 0, long: float = 0.035, felt: bool = True, rot: np.ndarray = rot * size, middle: np.ndarray = middle, i: int = i, tops: list[tuple[float, float]] = tops, size: float = size) -> None:
+            near = shape[0][np.abs(shape[0][:, 0]) < 0.25]
+            if len(near):
+                top = float(near[:, 2].max())
+                tops.append((top, float(near[near[:, 2] > top - 0.02, 0].mean())))
+            mat = PAINTS[paint] if felt else s.plain("shellac", "#120c1c", 0.22, coat=0.8) if paint == things.DARK else PAINTS[paint]
+            s.put(f"hang{i}", (shape[0] @ rot.T + middle, shape[1]), mat, int(hairs * 0.30), long * size * 1.15)
+
+        getattr(things, name)(put)
+        s.put(f"thread{i}", kit.tube(np.linspace(nail, middle + rot @ V([max(tops)[1], 0, max(tops)[0] - 0.04]) * size, 6), 0.011, 8), "pale", 700, 0.010)
+
+
+def aside(t: float, pts: np.ndarray) -> np.ndarray:
+    """At the end the way into the horn is clear: whatever floats there drifts outwards, and is gone where the page takes over."""
+    k = story.ease((t - story.LAST + 0.7) / 1.3)
+    front = THROAT + to_us()[:, 2] * BACK
+    way = pts[:, [0, 2]] - front[[0, 2]]
+    d = np.linalg.norm(way, axis=1, keepdims=True) + 1e-6
+    out = pts.copy()
+    out[:, [0, 2]] += way / d * np.clip(1.9 - d, 0, None) * k
+    return out
+
+
+def thrown(s: Set, t: float) -> None:
+    """Every note of the tune comes out of the horn as a ball of wool, over her or past us."""
+    out = V([1.02, -0.18, 0.55])
+    notes = story.MARKS["song"][:-1]  # the last one is hers and the horn's
+    for i, (at_, _, beats) in enumerate(notes):
+        u = t - at_
+        if not 0 <= u < 2.6:
+            continue
+        way, fall = ((V([-1.75, -0.55, 2.55]), 1.15), (V([0.75, -2.10, 0.50]), 0.55), (V([0.95, -0.90, 2.30]), 1.0), (V([-0.35, -1.95, -0.62]), 0.10))[i % 4 if i < len(notes) - 6 else 2 * (i % 2)]
+        way = way * (0.9 + 0.2 * math.sin(3.7 * i))
+        where = out + way * (1 - math.exp(-1.1 * u)) * 1.25 - V([0, 0, fall * u * u * 0.5])
+        where = aside(t, where[None])[0]
+        size = (0.070 + 0.022 * beats) * min(1.0, 0.25 + 4.5 * u)
+        spin = turn(2.2 * u + i, 1.7 * u, i)
+        s.put(f"ball{i}", kit.ball(where, size, None, 22, 32), ("box2", "box", "pale", "clip")[(i * 3) % 4], 14000, 0.17 * size)
+        a = np.linspace(0, 2 * np.pi, 50)
+        band = np.stack([np.cos(a), np.sin(a), 0 * a], axis=-1) @ spin.T * size * 1.04 + where
+        s.put(f"band{i}", kit.tube(band, size * 0.055, 8, caps=False), ("box", "box2", "box", "box2")[i % 4], 900, 0.10 * size)
 
 
 def place(s: Set, p: dict[str, float]) -> None:
     # a wall of felt that turns into the floor without a corner
-    x = np.linspace(-6, 6, 60)
-    prof = [(-4.0, -1.20), (0.6, -1.20), (1.3, -1.19), (1.75, -1.10), (2.0, -0.85), (2.1, -0.4), (2.12, 1.0), (2.12, 5.0)]
-    line = kit.smooth_line(V([(0, y, z) for y, z in prof]), 40)
+    x = np.linspace(-9, 9, 24)
+    bend = np.linspace(0, math.pi / 2, 120)
+    line = np.concatenate([V([[0, y, -1.20] for y in np.linspace(-9.8, 0.35, 70, endpoint=False)]), np.stack([0 * bend, 0.35 + 2.3 * np.sin(bend), -1.20 + 2.3 * (1 - np.cos(bend))], axis=-1), V([[0, 2.65, z] for z in np.linspace(1.1, 5.5, 71)[1:]])])
     pts = (line[:, None, :] + np.stack([x, 0 * x, 0 * x], axis=-1)[None]).reshape(-1, 3)
-    s.put("wall", (pts, kit.grid(40, 60, closed=False)), "wall")
+    s.put("wall", (pts, kit.grid(260, 24, closed=False)), "wall")
     # wool dust in the light: shaken by the beats, still when she has the note, thrown when she sings
     gen = np.random.default_rng(4)
-    t, bloom, found = p["t"], acting.BLOOM, acting.FOUND
+    t, bloom, found = p["t"], story.BLOOM, story.FOUND
     n = 110
     home = np.stack([gen.uniform(-2.3, 2.3, n), gen.uniform(-1.0, 1.2, n), gen.uniform(-0.9, 1.5, n)], axis=-1)
     drift = np.stack([np.sin(0.5 * t + 6 * gen.random(n)), np.cos(0.4 * t + 6 * gen.random(n)), np.sin(0.3 * t + 6 * gen.random(n))], axis=-1) * 0.05
     size = gen.gamma(4, 0.0045, n)
-    mouth = V([0.35, -0.25, 0.65])
+    mouth = V([0.65, -0.25, 0.65])
     here = home + drift + gen.standard_normal((n, 3)) * 0.05 * p["shake"]
     if t > found - 1.2:  # they gather on rings around the horn, as sand does on a singing plate
         k = min(1.0, max(0.0, (t - found + 1.0) / 1.6))
@@ -463,9 +593,16 @@ def place(s: Set, p: dict[str, float]) -> None:
         go = (1 - math.exp(-2.6 * u)) * (1.3 + 1.2 * gen.random((n, 1)))
         here = here + way * go + V([0, 0, 0.35]) * u * 0.5
         size = size * (1 + 1.6 * min(1.0, u * 2.5))
-    names = ["box2", "trim", "clip", "frock2", "curtain"]
+        # nothing flies across her face
+        face = V([-0.98 + p["x"], 0.62 + 0.32 * p["stand"] + p["jump"]])
+        off = here[:, [0, 2]] - face
+        far_ = np.linalg.norm(off, axis=1)
+        close = (here[:, 1] < 0.2) & (far_ < 0.95)
+        here[np.ix_(close, [0, 2])] += (off / far_[:, None] * (0.95 - far_)[:, None])[close]
+    here = aside(t, here)
+    names = ["box2", "trim", "clip", "box", "pale"]
     for k in range(n):
-        s.put(f"dust{k}", kit.ball(here[k], size[k], None, 8, 12), names[k % 5], 160 if size[k] > 0.02 else 60, 0.35 * size[k])
+        s.put(f"dust{k}", kit.ball(here[k], size[k], None, 8, 12), names[k % 5], 420 if size[k] > 0.02 else 90, 0.22 * size[k])
 
 
 def light(p: dict[str, float]) -> None:
@@ -485,46 +622,73 @@ def light(p: dict[str, float]) -> None:
     sun = p["sun"]
     flicker = 1 + 0.012 * math.sin(97.0 * p["t"])
     lamp("rain", "AREA", (760 - 300 * sun) * flicker, "#c9dcec", (-3.4, -3.0, 3.0), (-0.2, 0, 0.1), 2.4)
-    lamp("fill", "AREA", 150 + 90 * sun, "#c7c4e8" if sun < 0.5 else "#ffd9d0", (2.8, -3.8, 1.2), (0, 0, -0.2), 3.0)
-    lamp("back", "AREA", 210 + 120 * sun, "#d6e6ff" if sun < 0.3 else "#ffe2b0", (1.4, 1.7, 2.6), (-0.8, 0, 0.3), 1.2)
-    lamp("sun", "SUN", 5.2 * sun, "#ffd08a", (-3.4, -2.0, 3.1), (0.2, 0.3, -0.3), 0.05)
+    lamp("fill", "AREA", 150 + 90 * sun, "#c7c4e8" if sun < 0.5 else "#ffeef0", (2.8, -3.8, 1.2), (0, 0, -0.2), 3.0)
+    lamp("back", "AREA", 210 + 120 * sun, "#d6e6ff" if sun < 0.3 else "#fff0d8", (1.4, 1.7, 2.6), (-0.8, 0, 0.3), 1.2)
+    lamp("sun", "SUN", 5.2 * sun, "#ffe6c4", (-3.4, -2.0, 3.1), (0.2, 0.3, -0.3), 0.05)
     w = bpy.data.worlds.new("air")
     bpy.context.scene.world = w
     w.use_nodes = True
     back = w.node_tree.nodes["Background"]
-    cold, warm = linear("#6f8496"), linear("#f2c7a8")
+    cold, warm = linear("#6f8496"), linear("#eee6ea")
     back.inputs[0].default_value = (*(cold[i] + (warm[i] - cold[i]) * sun for i in range(3)), 1)
     back.inputs[1].default_value = 0.75 + 0.35 * sun
 
 
-def camera(p: dict[str, float]) -> None:
+# (seconds, where the eye is, where it looks: across and up). One take, from the whole room into the horn.
+EYE = [
+    (0.0, (0.30, -9.60, 1.05), (0.28, 0.10)), (0.9, (0.29, -9.30, 0.98), (0.27, 0.12)), (4.3, (0.12, -5.45, 0.42), (0.12, 0.33)), (8.1, (0.09, -5.15, 0.42), (0.09, 0.36)),
+    (11.7, (0.04, -4.95, 0.42), (0.04, 0.38)), (14.3, (-0.08, -4.45, 0.42), (-0.08, 0.43)), (14.92, (-0.08, -4.42, 0.42), (-0.08, 0.43)), (15.42, (0.14, -7.00, 0.52), (0.14, 0.70)),
+    (16.3, (0.24, -7.15, 0.46), (0.24, 0.46)), (18.9, (0.20, -6.90, 0.42), (0.20, 0.46)), (20.9, (0.26, -6.60, 0.38), (0.26, 0.44)), (22.4, (0.56, -6.10, 0.36), (0.58, 0.46)),
+]  # fmt: skip
+
+
+def smooth(xs: list[float], ys: np.ndarray, x: float) -> np.ndarray:
+    """Through every point without overshooting any (Fritsch and Carlson)."""
+    xs_, h = V(xs), np.diff(V(xs))
+    d = np.diff(ys, axis=0) / h[:, None]
+    m = np.zeros_like(ys)
+    same = d[:-1] * d[1:] > 0
+    w = V([(2 * h[1:] + h[:-1]), (h[1:] + 2 * h[:-1])])[..., None]
+    with np.errstate(divide="ignore", invalid="ignore"):
+        m[1:-1] = np.where(same, (w[0] + w[1]) / (w[0] / d[:-1] + w[1] / d[1:]), 0)
+    i = int(np.clip(np.searchsorted(xs_, x) - 1, 0, len(h) - 1))
+    u = float(np.clip((x - xs_[i]) / h[i], 0, 1))
+    return (2 * u**3 - 3 * u**2 + 1) * ys[i] + (u**3 - 2 * u**2 + u) * h[i] * m[i] + (3 * u**2 - 2 * u**3) * ys[i + 1] + (u**3 - u**2) * h[i] * m[i + 1]
+
+
+def camera(t: float, wide: float) -> None:
     c = bpy.data.cameras.new("eye")
-    c.lens = 40
-    c.sensor_width = 36
+    c.lens, c.sensor_width, c.sensor_fit = 40, 36, "HORIZONTAL"
     ob = bpy.data.objects.new("eye", c)
-    near = acting.ease((p["t"] - 3.2) / 4.0)  # it creeps closer while she looks for the note, and lets go at the bloom
-    back = acting.ease((p["t"] - acting.BLOOM) / 0.9)
-    where = V([-0.02 - 0.10 * near + 0.10 * back, -5.15 + 0.34 * near - 0.42 * back, 0.42])
-    to = V([-0.02 - 0.10 * near + 0.10 * back, 0, 0.33 + 0.07 * near])
-    ob.location = where
-    ob.rotation_euler = towards(to - where)
+    # at the end it stands straight in front of the horn, whose middle is a little above the picture's
+    front = THROAT + to_us()[:, 2] * BACK
+    last = front + V([0, -FAR, -0.03 * FAR * c.sensor_width / c.lens / wide])
+    points = [(at_, *eye, look[0], look[1]) for at_, eye, look in EYE] + [(story.JOIN, *last, last[0], last[2])]
+    x, y, z, across, up = smooth([q[0] for q in points], V([q[1:] for q in points]), t)
+    where, to = V([x, y, z]), V([across, max(0.0, y + 1.0), up])
+    ob.location, ob.rotation_euler = where, towards(to - where)
+    into = story.ease((t - story.LAST + 0.3) / 0.9)
     c.dof.use_dof = True
-    c.dof.focus_distance = float(np.linalg.norm(V([-0.9, -0.45, 0.4]) - where))
-    c.dof.aperture_fstop = 1.1
+    c.dof.focus_distance = (1 - into) * float(np.linalg.norm(V([-0.9, -0.45, 0.4]) - where)) + into * FAR
+    c.dof.aperture_fstop = 1.1 + 0.5 * max(0.0, -y - 5.2) + 14 * into
     bpy.context.collection.objects.link(ob)
     bpy.context.scene.camera = ob
 
 
 def build(t: float, fuzz: bool) -> None:
-    p = acting.pose(t)
-    s = Set(np.random.default_rng(int(t * TWOS)), fuzz)
+    hers = math.floor(t * TWOS + 1e-6) / TWOS
+    p, q = story.pose(t), story.pose(hers)
+    s = Set(np.random.default_rng(int(hers * TWOS)), fuzz)
     s.wake = p["wake"]
     place(s, p)
-    girl(s, p)
     gramophone(s, p)
+    hanging(s, t)
+    thrown(s, t)
+    girl(s, q)
     s.grow()
     light(p)
-    camera(p)
+    r_ = bpy.context.scene.render
+    camera(t, r_.resolution_x / r_.resolution_y)
 
 
-run(build, TWOS)
+run(build, FPS, "None")

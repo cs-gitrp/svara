@@ -12,22 +12,21 @@ concurrency:
 jobs:
   draw:
     runs-on: ubuntu-24.04
-    timeout-minutes: 120
+    timeout-minutes: 340
     strategy:
       fail-fast: false
       matrix:
-        style: [puppet, paper]
-        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/cache@v4
         with:
           path: ~/blender
           key: blender-5.2.6
-      - name: Draw every tenth picture, starting with this one's
-        run: bash film/draw.sh ${{ matrix.style }} ${{ matrix.part }}:137:10 1280x720 64
+      - name: Draw every twentieth picture, starting with this one's
+        run: bash film/draw.sh puppet ${{ matrix.part }}:705:20 640x360 12
       - uses: actions/upload-artifact@v4
         with:
-          name: ${{ matrix.style }}-${{ matrix.part }}
-          path: film/out/${{ matrix.style }}
+          name: film-${{ matrix.part }}
+          path: film/out/puppet
           retention-days: 5

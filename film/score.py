@@ -1,6 +1,7 @@
 """The film's music, and the clock its pictures move by.
 
-    python film/score.py test        writes film/out/test.wav and film/clock/test.json
+    python film/score.py test        the eleven seconds the three styles were tried on: film/out/test.wav, film/clock/test.json
+    python film/score.py film        the film: film/out/film.wav, film/clock/film.json
 
 The tune is ours. A record plays it, thin and old; a child hums along and can't reach the high Sa. When two notes are
 almost the same they beat: the sound swells and sinks as many times a second as the notes are apart. Those beats are
@@ -395,7 +396,187 @@ def test() -> None:
     print(f"{lasts} s, peak before {peak:.2f}, level {rms:.1f} dB, {len(at)} frames; beats stop at {found} s")
 
 
-PARTS: dict[str, Callable[[], None]] = {"test": test}
+# ---- the film --------------------------------------------------------------------------------------------------------
+
+# The needle comes down, then a dadra of six quick beats to a bar. She tries three times; on the ninth bar everything opens.
+NEEDLE, START = 0.42, 0.9
+FIRST, SECOND, THIRD, BLOOM, LAST = (START + bar * BAR for bar in (2, 4, 6, 8, 12))
+FOUND = THIRD + 2.35
+SONG = [(0, "S'", 2), (2, "R'", 1), (3, "G'", 2), (5, "R'", 1), (6, "S'", 2), (8, "D", 1), (9, "P", 3)]
+CLIMB = [(12, "P", 2), (14, "D", 1), (15, "S'", 2), (17, "R'", 1), (18, "G'", 2), (20, "R'", 1), (21, "G'", 1), (22, "P'", 1), (23, "D'", 1), (24, "S''", 7)]
+
+
+def tabla(lasts: float) -> Audio:
+    """Svara's own tabla: the engine is tapped a pulse, plays dadra with it, and lands its tihai on the last sam."""
+    sys.path.insert(0, str(ROOT / "backend" / "ml" / "src"))
+    from svara_ml.engine import Engine
+
+    e = Engine("X Dha Dhin Na | 0 Dha Tun Na", rate=RATE, sa=SA, tanpura=0, tabla=1, join_after=4, vary_every=0)
+    start = BLOOM - 10 * BEAT  # it joins after four taps and calls the next sam its own
+    parts = []
+    for k in range(35):
+        parts.append(e.play(start + k * BEAT - e.now)[0])
+        if k < 34:
+            e.hear(e.now, "tap", 0.8)
+        if k == 26:
+            e.tihai()
+    e.stop()
+    parts.append(e.play(2.0)[0])
+    x = np.concatenate(parts, axis=1).T.astype(float)
+    x[: int((BLOOM - 0.02) * RATE)] = 0
+    out = np.zeros((int(lasts * RATE), 2))
+    out[: min(len(out), len(x))] = x[: len(out)]
+    return out / np.abs(out).max()
+
+
+def film() -> None:
+    lasts = 28.0
+    n = int(lasts * RATE)
+    t = np.arange(n) / RATE
+    top = hz("S'")
+
+    def then(start: float, points: list[tuple[float, float]]) -> list[tuple[float, float]]:
+        return [(start + at, v) for at, v in points]
+
+    # how far she is from the record, in cents: a miss, a near miss, and there
+    miss = [(-0.5, 20), (0, 20), (0.6, 15), (0.66, 15), (0.98, -95), (1.35, -62), (1.8, -74), (2.45, -96), (2.9, -190)]
+    near = [(0, 14), (0.6, 9), (0.66, 9), (0.98, -58), (1.25, -26), (1.7, -31), (2.15, -17), (2.45, -22), (2.75, -70), (2.95, -150)]
+    there = [(0.82, -260), (1.02, -64), (1.3, -34), (1.6, -21), (1.95, -9), (2.35, 0), (20, 0)]
+    away = curve([(0, 20), *then(FIRST, miss), *then(SECOND, near), *then(THIRD, there)], n, 0.05)
+    # the notes under it: Pa, Dha, high Sa. The third time she goes straight for the high one
+    up = [(-0.1, 7), (0.55, 7), (0.63, 9), (0.86, 9), (0.95, 12), (3.2, 12)]
+    steps = curve([(0, 7), *then(FIRST, up), *then(SECOND, up), (THIRD + 0.1, 12), (40, 12)], n, 0.03)
+    f = SA * 2 ** (steps / 12 + away / 1200)
+    hers_ = [(BLOOM + b * BEAT, note) for b, note, _ in SONG + CLIMB[:-4]] + [(LAST - 3 * BEAT, "S'")]
+    for at, note in hers_:
+        blend = np.clip((t - at + 0.035) / 0.07, 0, 1)
+        blend = blend * blend * (3 - 2 * blend)
+        f = f ** (1 - blend) * hz(note) ** blend
+    shake = curve([(0, 0), (FIRST + 1.2, 0), (FIRST + 2, 12), (SECOND, 4), (SECOND + 1.6, 9), (THIRD, 4), (FOUND, 0), (BLOOM - 0.3, 0), (BLOOM + 0.2, 10),
+                   (BLOOM + 1.8, 22), (40, 26)], n, 0.1)  # fmt: skip
+    f = f * 2 ** (shake * np.sin(2 * np.pi * np.cumsum(5.4 + 0.5 * slow(n, 2, rng)) / RATE) / 1200)
+    try1 = [(0, 0), (0.05, 0.42), (0.55, 0.5), (0.6, 0.4), (0.66, 0.52), (0.9, 0.58), (1.1, 0.74), (2.2, 0.62), (2.75, 0.2), (2.95, 0)]
+    try2 = [(0, 0), (0.05, 0.42), (0.55, 0.5), (0.6, 0.4), (0.66, 0.52), (0.9, 0.55), (1.25, 0.66), (2.2, 0.70), (2.5, 0.6), (2.75, 0.25), (2.9, 0)]
+    try3 = [(0.8, 0), (0.9, 0.45), (1.6, 0.6), (2.35, 0.75), (3.3, 0.8)]
+    sings = [(-0.07, 0.55), (0.05, 1), (1.7, 0.95), (1.8, 0.8), (1.9, 1), (2.65, 0.9), (3.5, 0.6), (3.56, 0), (3.6, 0), (3.66, 0.8), (6.2, 1), (6.35, 0.9),
+             (6.9, 0.9), (7.15, 0.4), (7.2, 0)]  # fmt: skip
+    loud = curve([(0, 0), *then(FIRST, try1), *then(SECOND, try2), *then(THIRD, try3), *then(BLOOM, sings), (40, 0)], n, 0.03)
+    open_ = curve([(0, 0), (BLOOM - 0.25, 0.0), (BLOOM + 0.05, 1), (40, 0.9)], n, 0.08)
+
+    # the record: a violin with a clarinet under it. It runs unevenly while she is off, and evens out as she gets closer.
+    record = Page(lasts)
+    wow = curve([(0, 1), (SECOND, 0.9), (THIRD + 0.8, 0.7), (FOUND, 0), (40, 0)], n, 0.2)
+
+    def groove(at: float, long: float) -> Audio:
+        part = slice(int(at * RATE), min(n, int((at + long + 0.3) * RATE)))
+        return 2 ** (wow[part] * 7 * np.sin(2 * np.pi * 1.3 * t[part]) / 1200)
+
+    def line(at: float, note: str, long: float) -> None:
+        g = groove(at, long)
+        # the clarinet has no vibrato: two steady tones are what beats are made of
+        record.put(at, play("clarinet", hz(note) * g, long, 0.44, 0.05, 0.16))
+        record.put(at, play("violin", hz(note) / 2 * g, long, 0.22, 0.08, 0.16))
+
+    for b, note, beats in SONG:  # first the whole song, small and far away
+        line(START + b * BEAT, note, beats * BEAT)
+    for start, hold in ((FIRST, 8.6), (SECOND, 8.6), (THIRD, 9.0)):
+        for b, note, beats in ((0, "P", 2), (2, "D", 1), (3, "S'", hold)):
+            line(start + b * BEAT, note, beats * BEAT)
+    for start in (START, FIRST, SECOND, THIRD):
+        for b, notes in ((0, "S G"), (3, "S P"), (6, "S G"), (9, "S P")):
+            for i, note in enumerate(notes.split()):
+                record.put(start + b * BEAT + 0.012 * i, play("harp", hz(note) / (2 if i == 0 else 1), 1.0, 0.16, 0.001, 0.4))
+    old = horn(record.tape) + crackle(n) * fade(n, [(0, 0), (NEEDLE - 0.01, 0), (NEEDLE, 1), (40, 1)])
+    # the needle touching down
+    thump = np.zeros(n)
+    i = int(NEEDLE * RATE)
+    k = np.arange(int(0.16 * RATE)) / RATE
+    thump[i : i + len(k)] = 0.30 * np.sin(2 * np.pi * 74 * k) * np.exp(-34 * k) + 0.10 * rng.standard_normal(len(k)) * np.exp(-190 * k)
+
+    only = signal.butter(3, [500, 680], "band", fs=RATE, output="sos")
+    turn = [np.unwrap(np.angle(signal.hilbert(signal.sosfiltfilt(only, x)))) for x in (old[:, 0], voice(f, loud, open_))]
+    apart_ = turn[0] - turn[1]
+    i, j, k_ = int((FOUND - 0.95) * RATE), int(FOUND * RATE), int((BLOOM - 0.15) * RATE)
+    nudge = np.zeros(n)
+    nudge[j:k_] = apart_[j:k_] - apart_[j] + (apart_[j] + np.pi) % (2 * np.pi) - np.pi
+    nudge[i:j] = nudge[j] * np.linspace(0, 1, j - i) ** 2
+    nudge[k_:] = nudge[k_ - 1]
+    child = voice(f, loud, open_, nudge=signal.sosfiltfilt(signal.butter(2, 12, "low", fs=RATE, output="sos"), nudge))
+    breaths = ((FIRST - 0.42, 0.36, 0.045), (SECOND - 0.44, 0.38, 0.05), (THIRD + 0.35, 0.42, 0.06), (BLOOM - 0.22, 0.2, 0.05), (BLOOM + 3.54, 0.12, 0.05))
+    for at, long, level in breaths:
+        b = breath(long)
+        child[int(at * RATE) : int(at * RATE) + len(b)] += level * b
+    huff = breath(0.36, 9) * np.linspace(1.4, 0.3, int(0.36 * RATE))  # she lets the first one go
+    child[int((FIRST + 3.02) * RATE) : int((FIRST + 3.02) * RATE) + len(huff)] += 0.10 * huff
+
+    # the bloom: everything the horn was holding back
+    full = Page(lasts)
+    for i, note in enumerate(["S,", "G,", "P,", "S", "R", "G", "P", "D", "S'", "R'", "G'", "P'", "D'", "S''"]):
+        full.put(BLOOM - 0.42 + i * 0.03, play("harp", hz(note), 1.6, 0.10 + 0.012 * i, 0.001, 0.8), -0.5 + i / 14)
+        full.put(LAST - 0.42 + i * 0.03, play("harp", hz(note), 2.2, 0.08 + 0.010 * i, 0.001, 1.2), 0.5 - i / 14)
+    for b, note, beats in SONG + CLIMB:
+        at, long = BLOOM + b * BEAT, beats * BEAT
+        end = 1.6 if b == 24 else 0.22
+        full.put(at, play("violins_full", hz(note), long, 0.34 if b < 24 else 0.26, 0.03, end), -0.25)
+        full.put(at, play("flute", hz(note) * (2 if b < 18 else 1), long, 0.13, 0.03, end), 0.3)
+        full.put(at, play("glock", hz(note) * (2 if b < 22 else 1), 1.2, 0.075, 0.001, 0.6), 0.45)
+        if 12 <= b < 24:  # the climb is answered a sixth below
+            under = {"P": "R", "D": "G", "S'": "P", "R'": "D", "G'": "S'", "P'": "R'", "D'": "G'"}[note]
+            full.put(at, play("violas", hz(under), long, 0.20, 0.04, 0.2), 0.2)
+    chords = [(0, 6, "S, P, G S'"), (6, 3, "D,, S, G D"), (9, 3, "P,, S, G P"), (12, 3, "P,, R, D R'"), (15, 3, "D,, S, G D"), (18, 3, "S, P, G S'"), (21, 3, "P,, R, P R'"),
+              (24, 7, "S,, P, G S'")]  # fmt: skip
+    for b, beats, notes in chords:
+        for i, note in enumerate(notes.split()):
+            who = ("celli", "celli", "violas", "violins")[i]
+            full.put(BLOOM + b * BEAT, play(who, hz(note), beats * BEAT, (0.30, 0.22, 0.22, 0.16)[i], 0.06, 2.0 if b == 24 else 0.3), (0.4, 0.3, 0.1, -0.35)[i])
+        full.put(BLOOM + b * BEAT, play("bass", hz(notes.split()[0]) / 2, 0.9, 0.5, 0.001, 0.3), 0.1)
+    for b in range(24):
+        if b % 6 in (1, 2, 4, 5):
+            root = next(c for at, long, c in reversed(chords) if at <= b).split()
+            for note in root[-2:]:
+                full.put(BLOOM + b * BEAT, play("pizz", hz(note), 0.3, 0.11, 0.001, 0.2), -0.3)
+    drums = tabla(lasts)
+
+    hers = np.repeat(child[:, None], 2, axis=1)
+    old_level = fade(n, [(0, 1), (BLOOM - 0.1, 1.0), (BLOOM + 0.25, 0.0), (40, 0)])
+    close = signal.sosfiltfilt(only, np.stack([old[:, 0], child]))
+    part = slice(int((FOUND - 1.15) * RATE), int((FOUND - 0.05) * RATE))
+    # two tones beat deepest when they are equally loud: she sings as loud as the record's note, where she closes in on it
+    hers *= 0.62 * float(np.sqrt((close[0, part] ** 2).mean() / (close[1, part] ** 2).mean()))
+    thump = np.repeat(thump[:, None], 2, axis=1)
+    dry = 0.62 * old * old_level + thump + hers + full.tape + 0.62 * drums
+    small = room(0.62 * old * old_level + hers + thump, 0.55, 3800)
+    large = room(full.tape + 0.3 * drums + hers * fade(n, [(0, 0), (BLOOM - 0.3, 0.05), (BLOOM, 1), (40, 1)]), 2.2, 6500, 17)
+    mix = dry + 0.26 * small + 0.34 * large
+    mix *= fade(n, [(0, 1), (LAST + 2.4, 1), (lasts - 0.05, 0), (40, 0)])
+    mix = signal.sosfilt(signal.butter(2, 45, "high", fs=RATE, output="sos"), mix, axis=0)
+    peak = np.abs(mix).max()
+    mix = np.tanh(mix / peak * 1.25) / np.tanh(1.25) * 0.89
+    OUT.mkdir(exist_ok=True)
+    sf.write(OUT / "film.wav", mix, RATE, subtype="PCM_24")
+
+    # the clock: what the picture needs, thirty times a second
+    fps = 30
+    drift = wow * 7 * np.sin(2 * np.pi * 1.3 * t)
+    with_it = (loud > 0.03) & (t < BLOOM)
+    apart = np.where(with_it, away - drift, 0.0)
+    hertz = np.where(with_it, np.abs(top * (2 ** (apart / 1200) - 1)), 0.0)
+    env = signal.sosfiltfilt(signal.butter(2, 9, "low", fs=RATE, output="sos"), np.abs(mix).mean(axis=1))
+    at = (np.arange(int(lasts * fps)) * RATE // fps).astype(int)
+    frames = {
+        "apart": np.round(apart[at], 1), "beat_hz": np.round(hertz[at], 2), "beat": np.round((np.cumsum(hertz) / RATE)[at], 3),
+        "hum": np.round(np.where(loud > 0.03, loud, 0)[at], 3), "open": np.round((open_ * (loud > 0.03))[at], 3),
+        "loud": np.round(np.clip(env[at] / env.max(), 0, 1), 3),
+    }  # fmt: skip
+    marks = {"needle": NEEDLE, "start": START, "first": FIRST, "second": SECOND, "third": THIRD, "found": FOUND, "bloom": BLOOM, "last": LAST,
+             "song": [[round(BLOOM + b * BEAT, 3), note, beats] for b, note, beats in SONG + CLIMB]}  # fmt: skip
+    clock = {"fps": fps, "lasts": lasts, "beat_s": BEAT, "marks": marks, "frames": {k: v.tolist() for k, v in frames.items()}}
+    (ROOT / "film" / "clock" / "film.json").write_text(json.dumps(clock, separators=(",", ":")), encoding="utf-8", newline="\n")
+    rms = 20 * np.log10(np.sqrt((mix**2).mean()))
+    print(f"{lasts} s, peak before {peak:.2f}, level {rms:.1f} dB, {len(at)} frames; found at {FOUND:.2f}, opens at {BLOOM:.2f}, last at {LAST:.2f}")
+
+
+PARTS: dict[str, Callable[[], None]] = {"test": test, "film": film}
 
 if __name__ == "__main__":
     PARTS[sys.argv[1]]()

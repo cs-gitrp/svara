@@ -5,6 +5,9 @@ line-length = 260
 [lint]
 extend-ignore = ["S101"]  # these scripts are run by hand and may stop loudly
 
+[lint.per-file-ignores]
+"puppet/*" = ["E402"]  # Blender doesn't know this folder until the script tells it
+
 [lint.isort]
-known-third-party = ["bpy", "mathutils"]
-known-first-party = ["acting", "blend", "kit"]
+known-third-party = ["bpy", "mathutils", "numpy"]
+known-first-party = ["acting", "blend", "kit", "score", "story", "things"]
