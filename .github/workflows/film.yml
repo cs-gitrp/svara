@@ -1,0 +1,33 @@
+# Draws the opening film's pictures, many machines at once. Only on branches called film/*.
+name: film
+on:
+  push:
+    branches: ["film/**"]
+    paths: ["film/**", ".github/workflows/film.yml"]
+permissions:
+  contents: read
+concurrency:
+  group: film-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  draw:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        style: [puppet, paper]
+        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: ~/blender
+          key: blender-5.2.6
+      - name: Draw every tenth picture, starting with this one's
+        run: bash film/draw.sh ${{ matrix.style }} ${{ matrix.part }}:137:10 1280x720 64
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.style }}-${{ matrix.part }}
+          path: film/out/${{ matrix.style }}
+          retention-days: 5
