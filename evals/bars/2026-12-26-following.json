@@ -1,0 +1,32 @@
+{
+ "registered": "2026-12-26",
+ "source": "PLAN.md step A18; adds to EVALS.md 4.8, whose bars stay as they are",
+ "rule": "Written before the measurement. Never edited: a deviation is a new dated file in this folder, with the reason, written before the next run.",
+ "seen_before": "The follower was built and its numbers are set on made-up players with seeds below 1,000,000, and those practice results were seen. No recorded person had been measured, and no seed from 1,000,000 on had been run, when this was written.",
+ "engine": "frontend/web/public/engine/svara.wasm, the file the app ships, at 48 kHz. Each result names its hash.",
+ "words": {
+  "apart": "The time of the tabla's matra minus the time of the player's own matra. For made-up players the player's matra is the one they meant, without the hand's error and the habit. For recorded people it is the sound they made, or their own clap or the mark a musician set.",
+  "place": "Apart, after taking away whole matras. Whole matras are counted separately, as a lost place.",
+  "tempo error": "The time between two neighbouring tabla matras against the matra the player meant at that moment.",
+  "best possible": "The spread left for somebody who knows the player's clock, hand and tempo exactly and only has to guess the next matra (Kalman filter with the true numbers). Printed beside every made-up result, because no follower can beat it.",
+  "skipped": "The first 4 matras after the tabla joins are left out of 'apart' and 'tempo error', and counted in 'time to settle'."
+ },
+ "made_up_players": {
+  "note": "For building and for stress. They hear the tabla and react to it (linear phase and period correction). No claim about people rests on them.",
+  "seeds": "1,000,000 and up, 200 players for each row",
+  "range": "clock 1.0 to 3.0% of a matra, hand 4 to 13 ms, habit -12 +- 18 ms, share of the heard distance corrected 0 to 0.55"
+ },
+ "bars": [
+  {"id": "F1", "what": "Made-up, 60 to 120 matras a minute over 2 minutes: median size of the tempo error", "bar": "<= 2%", "from": "EVALS 4.8"},
+  {"id": "F2", "what": "Made-up, one 10% jump: matras until the median tabla has made 80% of the change, counted from the first tap that shows it", "bar": "<= 2", "from": "EVALS 4.8"},
+  {"id": "F3", "what": "Made-up, somebody with no tempo of their own who only plays along, 2 minutes: tempo at the end within 5% of the start", "bar": ">= 95% of players"},
+  {"id": "F4", "what": "Made-up, messy: 5% of taps missing, 3% bounced, 2% stray, 2 minutes: matras on which the tabla is on another count than the player", "bar": "<= 1%"},
+  {"id": "F5", "what": "Made-up, steady tempo: 95th percentile of the place, beside the best possible and beside the same player with a tabla that never follows", "bar": "none, reported"},
+  {"id": "F6", "what": "Recorded people tapping (OSF evnht), before the jump: median size of the error in guessing the next tap, against the best of three simple guesses (the last gap; the mean of the last four; a fixed tempo)", "bar": "lower than all three, interval of the difference clear of zero"},
+  {"id": "F7", "what": "The same people, whose tempo jumps by 20 to 25%: matras until the tabla's tempo is within 5% of the new one, median over trials, beside how long the person took", "bar": "<= 2 after the person's own first gap within 5%"},
+  {"id": "F8", "what": "Tabla player, recorded: strokes as marked by hand, then strokes found by our own detector; steady and with the recording stretched 60 to 120%", "bar": "matra F-measure (70 ms) within 8 points of the offline baseline", "from": "EVALS 4.8"},
+  {"id": "F9", "what": "Singer, recorded: sam apart, 95th percentile, after the taal and one sam have been given", "bar": "<= 60 ms", "from": "EVALS 4.8"},
+  {"id": "F10", "what": "Sam apart, 95th percentile, steady tempo, a real person hearing the tabla in headphones", "bar": "<= 30 ms", "from": "EVALS 4.8", "note": "Needs our own recordings. The best possible for a made-up player at 100 a minute is already about 28 ms, so this may be missed for honest reasons; it does not move."}
+ ],
+ "what_may_be_said": "In public we say that the tabla follows only those inputs (taps, claps, tabla, singer) whose rows pass, and name the ones that don't."
+}
