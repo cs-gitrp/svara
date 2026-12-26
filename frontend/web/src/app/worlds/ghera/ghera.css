@@ -1,0 +1,53 @@
+.ghera {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: var(--field, #ffb81c);
+  color: var(--ink, #23101a);
+  font-family: "Anek Latin", sans-serif;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.ghera canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: pointer;
+}
+.ghera .low {
+  position: absolute;
+  inset: auto 3.5vw 0;
+  height: max(11vh, 13vmin);
+  padding-bottom: env(safe-area-inset-bottom);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
+}
+.ghera p {
+  margin: 0;
+  font-size: max(5.5vh, 6.5vmin);
+  font-weight: 700;
+  font-stretch: 100%;
+  line-height: 1;
+  letter-spacing: -0.01em;
+}
+.ghera button {
+  pointer-events: auto;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: max(2.4vh, 16px);
+  font-weight: 600;
+  cursor: pointer;
+}
+.ghera button:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 2px;
+}

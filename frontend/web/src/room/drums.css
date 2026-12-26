@@ -1,0 +1,196 @@
+/* the words on the necklace */
+.bols {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  pointer-events: none;
+  animation: come 0.5s 0.75s backwards;
+}
+.bols li {
+  position: absolute;
+  transform: translate(calc(-50% + var(--side) * 50%), -50%);
+  transform-origin: calc(50% - var(--side) * 50%) 50%;
+  white-space: nowrap;
+  font-size: max(14px, calc(21 * var(--u)));
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  transition: scale 0.5s cubic-bezier(0.34, 1.6, 0.5, 1), opacity 0.4s;
+}
+.bols .sam {
+  font-weight: 760;
+}
+.bols .now {
+  scale: 1.5;
+  font-weight: 780;
+  transition: scale 0.07s, opacity 0.4s;
+}
+/* a tihai has words of its own: those of the theka wait */
+.bols.held li:not(.sam) {
+  opacity: 0.42;
+}
+
+.drums h1 {
+  font-size: calc(84 * var(--u));
+  font-variant-numeric: tabular-nums;
+}
+.drums h1 span {
+  display: inline-block;
+  transform-origin: 0 100%;
+  animation: said 0.45s cubic-bezier(0.2, 1.5, 0.4, 1);
+}
+@keyframes said {
+  from {
+    transform: translateY(0.12em) scale(0.94);
+  }
+}
+.drums p {
+  min-height: 1.35em;
+}
+.drums .phrase {
+  font-weight: 700;
+}
+.drums.plays .side:last-child {
+  display: none;
+}
+
+.taals {
+  position: absolute;
+  left: calc(44 * var(--u));
+  top: calc(122 * var(--u));
+  margin: 0;
+  padding: 0;
+  border: 0;
+  display: grid;
+  gap: calc(6 * var(--u));
+  animation: come 0.5s 0.6s backwards;
+  transition: opacity 0.5s, visibility 0s;
+}
+.taals legend {
+  position: absolute;
+  clip-path: inset(50%);
+}
+/* while you play, the other taals are nobody's business */
+.taals.away {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.5s, visibility 0s 0.5s;
+}
+.taals label {
+  display: flex;
+  align-items: center;
+  gap: calc(10 * var(--u));
+  min-height: 44px;
+  padding-right: 14px;
+  border-radius: 99px;
+  font-size: max(15px, calc(19 * var(--u)));
+  cursor: pointer;
+}
+.taals input {
+  position: absolute;
+  opacity: 0;
+}
+.taals label:has(:focus-visible) {
+  outline: 3px solid var(--ink);
+}
+.taals b {
+  font-weight: 560;
+  letter-spacing: -0.01em;
+}
+.taals svg {
+  width: calc(44 * var(--u));
+  min-width: 34px;
+  overflow: visible;
+  transition: transform 0.6s cubic-bezier(0.34, 1.6, 0.5, 1);
+}
+.taals circle {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+}
+.taals .ball {
+  fill: var(--ink);
+  stroke: none;
+}
+.taals label:hover svg {
+  transform: rotate(30deg);
+}
+.taals :checked ~ b {
+  font-weight: 780;
+}
+.taals :checked ~ svg {
+  transform: scale(1.12);
+}
+.taals :checked ~ svg > :first-child {
+  fill: var(--glow);
+  stroke-width: 2.4;
+}
+
+/* the mark makes room for the necklace */
+.room.tabla > canvas {
+  touch-action: none;
+}
+@media (hover: none) {
+  .drums .keys {
+    display: none;
+  }
+}
+.room.tabla:not(.phone) > header {
+  justify-content: flex-start;
+  left: calc(34 * var(--u));
+}
+
+.tall .taals {
+  top: calc(var(--under) + 34 * var(--u));
+  grid-template-columns: auto auto;
+  column-gap: calc(26 * var(--u));
+}
+/* no room for a long word at the side of a phone: it stands in two lines */
+.phone .bols li {
+  width: min-content;
+  white-space: normal;
+  line-height: 1;
+  font-size: 14px;
+}
+.phone .bols .now {
+  scale: 1.22;
+}
+.phone .drums h1 {
+  font-size: min(13vw, 60px);
+}
+.phone .drums .row > * {
+  flex: 0 0 auto;
+}
+.phone .drums {
+  right: 110px;
+}
+.phone .taals {
+  left: 0;
+  right: 0;
+  top: calc(var(--under) + 20px);
+  display: flex;
+  gap: 4px;
+  padding: 0 14px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  /* there are more of them to the right */
+  mask-image: linear-gradient(90deg, #000 86%, transparent);
+}
+.phone .taals label {
+  flex: none;
+  gap: 6px;
+  padding: 0 10px 0 4px;
+  font-size: 15px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drums h1 span,
+  .bols,
+  .taals {
+    animation: none;
+  }
+  .bols li {
+    transition: none;
+  }
+}

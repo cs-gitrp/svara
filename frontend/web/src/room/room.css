@@ -1,0 +1,588 @@
+.room {
+  /* one unit of a room 900 high; the canvas uses the same */
+  --u: min(100dvh / 900, 100vw / 1180);
+  /* and one of the opening, where the mark and the name have to fit side by side */
+  --first: var(--u);
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: var(--wall);
+  color: var(--ink);
+  font-family: "Anek Latin", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  transition: color 0.5s;
+}
+.room > canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: pan-y;
+}
+.room a,
+.room button {
+  color: inherit;
+  font: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+.room :focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 4px;
+  border-radius: 14px;
+}
+
+/* what belongs to the room comes in once it is open */
+.room > header,
+.room > .ask,
+.room > .last,
+.room > nav a,
+.room > .beads,
+.room > .colour,
+.room > .mute {
+  opacity: 0;
+  transform: translateY(10px);
+  visibility: hidden;
+  transition: opacity 0.6s, transform 0.9s cubic-bezier(0.16, 1, 0.3, 1), visibility 0s 0.6s;
+}
+.room.inside > header,
+.room.inside > .ask,
+.room.inside > .last,
+.room.inside > nav a,
+.room.inside > .beads,
+.room.inside > .colour,
+.room.inside > .mute {
+  opacity: 1;
+  transform: none;
+  visibility: visible;
+  transition-delay: 0.7s, 0.7s, 0s;
+}
+.room.inside > nav a {
+  transition-delay: 1.1s, 1.1s, 0s;
+}
+/* while the horn is open, only what helps is there */
+.room.hums > nav a,
+.room.hums > .last,
+.room.hums > .beads,
+.room.hums > .colour,
+.room.hums > .mute {
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-14px);
+  transition: opacity 0.25s, transform 0.4s, visibility 0s 0.4s;
+}
+.room.singing > .ask {
+  opacity: 0;
+}
+.room.singing > .ask:focus-within,
+.room.singing > .ask:hover {
+  opacity: 1;
+}
+
+.room > header {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(30 * var(--u));
+  justify-content: center;
+  display: flex;
+  align-items: center;
+  font-size: calc(34 * var(--u));
+  /* on a phone the rope lies under it */
+  z-index: 1;
+  pointer-events: none;
+}
+.room > header button {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: calc(8 * var(--u));
+  min-height: 44px;
+  padding: 0 10px 0 4px;
+  border: 0;
+  background: none;
+  font-weight: 750;
+  letter-spacing: -0.035em;
+  cursor: pointer;
+}
+.mark {
+  width: calc(50 * var(--u));
+  height: calc(50 * var(--u));
+}
+.room > .name {
+  position: absolute;
+  left: calc(50% - 42 * var(--first));
+  top: calc(47% - 98 * var(--first));
+  margin: 0;
+  font-size: calc(150 * var(--first));
+  line-height: 1;
+  font-weight: 750;
+  letter-spacing: -0.05em;
+  opacity: 0;
+  clip-path: inset(-10% 100% -30% 0);
+  transition: opacity 0.35s, clip-path 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+}
+.room.named > .name {
+  opacity: 1;
+  clip-path: inset(-10% -5% -30% 0);
+}
+
+.ask {
+  position: absolute;
+  left: calc(44 * var(--u));
+  bottom: calc(44 * var(--u));
+  max-width: calc(600 * var(--u));
+}
+.ask h1 {
+  margin: 0;
+  font-size: calc(98 * var(--u));
+  line-height: 0.88;
+  font-weight: 760;
+  font-stretch: 88%;
+  letter-spacing: -0.036em;
+}
+.ask p {
+  margin: calc(14 * var(--u)) 0 calc(20 * var(--u));
+  font-size: max(16px, calc(21 * var(--u)));
+  line-height: 1.35;
+}
+.main {
+  min-height: 52px;
+  padding: 0 calc(28 * var(--u));
+  border: 0;
+  border-radius: 99px;
+  background: var(--ink);
+  color: var(--glow) !important;
+  font-size: max(16px, calc(20 * var(--u))) !important;
+  font-weight: 650 !important;
+  cursor: pointer;
+  transition: transform 0.35s cubic-bezier(0.34, 1.7, 0.5, 1);
+}
+@media (hover: hover) {
+  .main:hover {
+    transform: scale(1.045);
+  }
+}
+.main:active {
+  transform: scale(0.96);
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(12 * var(--u));
+}
+.side {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 0 calc(22 * var(--u));
+  border: 2px solid currentColor;
+  border-radius: 99px;
+  background: none;
+  font-size: max(16px, calc(19 * var(--u))) !important;
+  font-weight: 650 !important;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform 0.35s cubic-bezier(0.34, 1.7, 0.5, 1);
+}
+@media (hover: hover) {
+  .side:hover {
+    transform: scale(1.045);
+  }
+}
+.side:active {
+  transform: scale(0.96);
+}
+.room h1:focus {
+  outline: none;
+}
+
+.notes {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  pointer-events: none;
+  animation: come 0.5s 0.75s backwards;
+}
+@keyframes come {
+  from {
+    opacity: 0;
+  }
+}
+.notes li {
+  position: absolute;
+}
+.notes button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  height: 44px;
+  transform: translate(-50%, calc(-50% - 45 * var(--u)));
+  border: 0;
+  background: none;
+  font-size: max(18px, calc(30 * var(--u)));
+  font-weight: 740;
+  letter-spacing: -0.02em;
+  pointer-events: auto;
+  cursor: pointer;
+}
+.notes .under button {
+  transform: translate(-50%, calc(-50% + 45 * var(--u)));
+}
+/* no room for its name: the ball itself can still be pressed */
+.notes .none button {
+  transform: translate(-50%, -50%);
+}
+.notes .none span {
+  clip-path: inset(50%);
+}
+.notes span {
+  position: relative;
+}
+/* as sargam is written: a line under a flat note, a stroke over sharp Ma, a dot over or under for the octave */
+:is(.notes, .lanes) .flat span {
+  text-decoration: underline 0.09em;
+  text-underline-offset: 0.14em;
+}
+:is(.notes, .lanes) .sharp span::before,
+:is(.notes, .lanes) .high span::after,
+:is(.notes, .lanes) .low span::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  background: currentColor;
+}
+:is(.notes, .lanes) .sharp span::before {
+  top: -0.02em;
+  width: 0.1em;
+  height: 0.3em;
+  margin-left: -0.05em;
+}
+:is(.notes, .lanes) .high span::after,
+:is(.notes, .lanes) .low span::after {
+  width: 0.2em;
+  height: 0.2em;
+  margin-left: -0.1em;
+  border-radius: 50%;
+}
+:is(.notes, .lanes) .high span::after {
+  top: 0;
+}
+:is(.notes, .lanes) .low span::after {
+  bottom: -0.02em;
+}
+
+nav a {
+  position: absolute;
+  width: calc(190 * var(--u));
+  margin-left: calc(-95 * var(--u));
+  padding-top: calc(var(--half) * 2 + 4 * var(--u));
+  text-align: center;
+  text-decoration: none;
+  line-height: 1.2;
+}
+nav b {
+  display: block;
+  font-size: max(17px, calc(25 * var(--u)));
+  font-weight: 720;
+  letter-spacing: -0.02em;
+}
+nav span {
+  font-size: max(13px, calc(16.5 * var(--u)));
+}
+
+.last {
+  position: absolute;
+  left: 65.5%;
+  right: calc(44 * var(--u));
+  bottom: calc(92 * var(--u));
+  display: flex;
+  align-items: center;
+  gap: calc(16 * var(--u));
+}
+.last p {
+  margin: 0;
+  font-size: max(14px, calc(16.5 * var(--u)));
+  line-height: 1.3;
+}
+.last button {
+  min-height: 44px;
+  padding: 0 18px 0 14px;
+  font-size: 16px !important;
+}
+.last svg {
+  width: 16px;
+  fill: currentColor;
+}
+.beads {
+  position: absolute;
+  right: calc(44 * var(--u));
+  bottom: calc(28 * var(--u));
+  display: flex;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.beads legend {
+  position: absolute;
+  clip-path: inset(50%);
+}
+.beads button {
+  width: 44px;
+  height: 44px;
+  padding: 9px;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.beads button::before {
+  content: "";
+  display: block;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--bead);
+  box-shadow: 0 0 0 2px var(--edge), 0 3px 8px color-mix(in srgb, var(--ink) 30%, transparent);
+  transition: transform 0.4s cubic-bezier(0.34, 1.9, 0.5, 1);
+}
+.beads button:hover::before {
+  transform: scale(1.18);
+}
+.beads button[aria-pressed="true"]::before {
+  box-shadow: 0 0 0 3px var(--ink);
+  transform: scale(1.1);
+}
+
+.room > .mute {
+  position: absolute;
+  left: 65.5%;
+  bottom: calc(28 * var(--u));
+  padding: 0;
+  min-height: 44px;
+  border: 0;
+  background: none;
+  font-size: max(14px, calc(16 * var(--u)));
+  cursor: pointer;
+}
+.skip {
+  position: absolute;
+  right: 16px;
+  top: 12px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 99px;
+  background: none;
+  font-size: 16px !important;
+  font-weight: 600 !important;
+  cursor: pointer;
+}
+
+.colour {
+  display: none;
+}
+
+/* ---- a tall room: a tablet held upright, half a screen */
+.room.tall {
+  --u: min(100vw / 960, 100dvh / 1300);
+  --first: min(var(--u), 100vw / 760);
+}
+.tall .last {
+  bottom: auto;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.tall .last p {
+  font-size: 14px;
+}
+.tall .last p span {
+  display: none;
+}
+.tall .ask h1 {
+  max-width: 5.6em;
+}
+.tall .ask p {
+  max-width: calc(300 * var(--u));
+}
+.tall.hums .ask p {
+  max-width: none;
+}
+
+/* ---- a phone: the button is under the thumb, and what isn't needed every day is behind one ball of wool */
+.room.phone {
+  --u: calc(100vw / 390 * 0.72);
+  --first: calc(100vw / 740);
+}
+.phone > header {
+  justify-content: flex-start;
+  left: 18px;
+  top: 14px;
+  height: 36px;
+  font-size: 26px;
+}
+.phone > header button {
+  gap: 6px;
+  margin-top: -4px;
+}
+.phone .mark {
+  width: 36px;
+  height: 36px;
+}
+.phone .ask {
+  left: 18px;
+  right: 18px;
+  bottom: max(18px, env(safe-area-inset-bottom));
+  max-width: none;
+}
+.phone .ask h1 {
+  font-size: min(14.8vw, 72px);
+}
+.phone .ask p {
+  margin: 8px 0 14px;
+  font-size: 16px;
+}
+.phone.home .ask p {
+  position: absolute;
+  clip-path: inset(50%);
+}
+.phone.home .ask h1 {
+  margin-bottom: 16px;
+}
+.phone .main {
+  min-height: 58px;
+  font-size: 19px !important;
+}
+.phone.home .main {
+  width: 100%;
+}
+.phone .row {
+  gap: 10px;
+}
+.phone .row > * {
+  flex: 1 1 calc(50% - 5px);
+  justify-content: center;
+  padding: 0 14px;
+}
+.phone > nav {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 700px;
+  height: 250px;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.phone nav a {
+  width: 100px;
+  margin-left: -50px;
+}
+.phone nav b {
+  font-size: 17px;
+}
+.phone nav span {
+  position: absolute;
+  clip-path: inset(50%);
+}
+.phone .last {
+  left: 18px;
+  right: 24px;
+  bottom: auto;
+  height: 92px;
+  gap: 0;
+}
+.phone .last button {
+  width: 48px;
+  height: 48px;
+  padding: 0 0 0 3px;
+  justify-content: center;
+}
+.phone .last button span {
+  position: absolute;
+  clip-path: inset(50%);
+}
+.phone .last p span {
+  display: none;
+}
+.phone .last p {
+  position: absolute;
+  left: 66px;
+  bottom: -8px;
+  font-size: 14px;
+}
+:is(.phone, .tall) > .mute {
+  left: auto;
+  right: 66px;
+  top: 10px;
+  bottom: auto;
+  font-size: 14px;
+}
+:is(.phone, .tall) > .colour {
+  position: absolute;
+  z-index: 2;
+  right: 10px;
+  top: 10px;
+  display: block;
+  width: 44px;
+  height: 44px;
+  padding: 9px;
+  border: 0;
+  background: none;
+}
+:is(.phone, .tall) > .colour::before {
+  content: "";
+  display: block;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: conic-gradient(var(--horn) 0 33%, var(--gold) 0 66%, var(--pale) 0);
+  box-shadow: 0 0 0 2px var(--ink);
+  transition: transform 0.5s cubic-bezier(0.34, 1.7, 0.5, 1);
+}
+:is(.phone, .tall) > .colour[aria-expanded="true"]::before {
+  transform: rotate(120deg) scale(1.1);
+}
+:is(.phone, .tall) > .beads {
+  z-index: 1;
+  right: 10px;
+  width: min(100vw - 20px, 380px);
+  box-sizing: border-box;
+  top: 58px;
+  bottom: auto;
+  justify-content: space-between;
+  gap: 0;
+  padding: 4px 6px;
+  border-radius: 32px;
+  background: var(--glow);
+  box-shadow: 0 10px 24px color-mix(in srgb, var(--ink) 28%, transparent);
+}
+:is(.phone, .tall) > .beads:not(.open) {
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-12px) scale(0.94);
+  transform-origin: 100% 0;
+  transition: opacity 0.18s, transform 0.25s, visibility 0s 0.25s;
+}
+:is(.phone, .tall) > .beads.open {
+  transition: opacity 0.18s, transform 0.45s cubic-bezier(0.34, 1.5, 0.5, 1), visibility 0s;
+}
+.phone .notes button {
+  font-size: 20px;
+  transform: translate(-50%, calc(-50% - 32px));
+}
+.phone .notes .under button {
+  transform: translate(-50%, calc(-50% + 32px));
+}
+/* a low wide room, as a phone lying down: only the names */
+@media (max-height: 520px) {
+  .wide nav span,
+  .wide .home .ask p {
+    display: none;
+  }
+}
