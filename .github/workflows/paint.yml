@@ -1,0 +1,47 @@
+# Tries the opening film's painted style on ordinary machines. Only on branches called paint/*.
+name: paint
+on:
+  push:
+    branches: ["paint/**"]
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: paint-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  fetch:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: ~/paint
+          key: paint-klein-4b-q4
+      - run: bash film/painted/fetch.sh ~/paint
+  paint:
+    needs: fetch
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        look: [gouache, glass, wash, pastel, impasto, lino]
+        picture: ["0066", "0108"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        with:
+          path: ~/paint
+          key: paint-klein-4b-q4
+          fail-on-cache-miss: true
+      - name: The picture as the puppet film had it
+        run: gh run download 51935717013 -n puppet-$((10#${{ matrix.picture }} % 10)) -D from
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - run: mkdir -p out && time bash film/painted/repaint.sh ~/paint ${{ matrix.look }} "$(find from -name '${{ matrix.picture }}.png')" out/${{ matrix.look }}-${{ matrix.picture }}.png
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.look }}-${{ matrix.picture }}
+          path: out
+          retention-days: 5
