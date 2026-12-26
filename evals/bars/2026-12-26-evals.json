@@ -1,0 +1,738 @@
+{
+ "registered": "2026-12-26",
+ "source": "docs/product/EVALS.md",
+ "rule": "Written before any result exists. Never edited: a deviation is a new dated file in this folder, with the reason, written before the next run.",
+ "bars": [
+  {
+   "id": "4.1/1",
+   "section": "4.1 R1 Tonic",
+   "Metric": "Accuracy within 50 cents, octave-agnostic, full excerpt",
+   "Baseline": "Multi-pitch salience histogram method (our implementation of the classic approach); literature reports roughly 90% on vocal datasets (verify)",
+   "Bar (target)": "≥ 90%"
+  },
+  {
+   "id": "4.1/2",
+   "section": "4.1 R1 Tonic",
+   "Metric": "Same, after 10 s of streaming",
+   "Baseline": "Same method at 10 s",
+   "Bar (target)": "≥ 85%"
+  },
+  {
+   "id": "4.1/3",
+   "section": "4.1 R1 Tonic",
+   "Metric": "Fifth/fourth confusions (Pa or Ma picked)",
+   "Baseline": "baseline rate",
+   "Bar (target)": "lower than baseline"
+  },
+  {
+   "id": "4.1/4",
+   "section": "4.1 R1 Tonic",
+   "Metric": "Conformal set coverage at α = 0.1",
+   "Baseline": "n/a",
+   "Bar (target)": "90% ± 3 points"
+  },
+  {
+   "id": "4.1/5",
+   "section": "4.1 R1 Tonic",
+   "Metric": "Time to \"sure\", p50",
+   "Baseline": "n/a",
+   "Bar (target)": "≤ 10 s"
+  },
+  {
+   "id": "4.1/6",
+   "section": "4.1 R1 Tonic",
+   "Metric": "Re-recorded set accuracy drop",
+   "Baseline": "n/a",
+   "Bar (target)": "≤ 5 points"
+  },
+  {
+   "id": "4.2/1",
+   "section": "4.2 R2 Pitch",
+   "Metric (mir_eval melody)": "RPA (50 cents) / RCA / OA on MIR-1K and MedleyDB held-out",
+   "Baseline": "RMVPE teacher; CREPE-tiny",
+   "Bar (target)": "Student RPA ≥ teacher − 2 points"
+  },
+  {
+   "id": "4.2/2",
+   "section": "4.2 R2 Pitch",
+   "Metric (mir_eval melody)": "RPA on Indian vocal (Saraga excerpts with hand-checked f0, 30 min)",
+   "Baseline": "Teacher",
+   "Bar (target)": "Student ≥ teacher − 3 points"
+  },
+  {
+   "id": "4.2/3",
+   "section": "4.2 R2 Pitch",
+   "Metric (mir_eval melody)": "Gross error on andolan/meend (synthetic, exact)",
+   "Baseline": "Teacher",
+   "Bar (target)": "≤ teacher + 1 point (synthetic)"
+  },
+  {
+   "id": "4.2/4",
+   "section": "4.2 R2 Pitch",
+   "Metric (mir_eval melody)": "Latency per hop on reference phone",
+   "Baseline": "n/a",
+   "Bar (target)": "≤ 3 ms WebGPU, ≤ 5 ms WASM"
+  },
+  {
+   "id": "4.2/5",
+   "section": "4.2 R2 Pitch",
+   "Metric (mir_eval melody)": "ONNX vs PyTorch max cents difference",
+   "Baseline": "n/a",
+   "Bar (target)": "≤ 2 cents on the parity batch"
+  },
+  {
+   "id": "4.3/1",
+   "section": "4.3 R3 Separation",
+   "Metric": "SDR (museval) vocal and tabla, constructed Indian test mixes",
+   "Baseline": "Pretrained HTDemucs and RoFormer, no fine-tuning",
+   "Bar (target)": "Fine-tuned ≥ best pretrained + 1.0 dB"
+  },
+  {
+   "id": "4.3/2",
+   "section": "4.3 R3 Separation",
+   "Metric": "Downstream: R2 RPA on separated vocal vs clean vocal",
+   "Baseline": "n/a",
+   "Bar (target)": "Drop ≤ 5 points"
+  },
+  {
+   "id": "4.3/3",
+   "section": "4.3 R3 Separation",
+   "Metric": "GPU seconds per audio second (L4 or ZeroGPU slice)",
+   "Baseline": "n/a",
+   "Bar (target)": "Reported (cost model input)"
+  },
+  {
+   "id": "4.4/1",
+   "section": "4.4 R4 Raga recognition (the headline)",
+   "Metric": "Top-1 accuracy, full recording, 30 ragas",
+   "Baseline": "TDMS + k-NN (reimplemented); TDMS reports about 98% on the Hindustani 30-raga set on full recordings (verify; not directly comparable because our splits are artist-disjoint)",
+   "Bar (target)": "≥ our TDMS reimplementation on the same split"
+  },
+  {
+   "id": "4.4/2",
+   "section": "4.4 R4 Raga recognition (the headline)",
+   "Metric": "Top-1 / top-3 at 10, 20, 30, 60, 120 s excerpts",
+   "Baseline": "TDMS on the same excerpts; R4b alone",
+   "Bar (target)": "R4a ≥ both at every length; top-3 at 30 s ≥ 85%"
+  },
+  {
+   "id": "4.4/3",
+   "section": "4.4 R4 Raga recognition (the headline)",
+   "Metric": "Conformal marginal coverage per length bucket (α = 0.1)",
+   "Baseline": "n/a",
+   "Bar (target)": "90% ± 3 points at every bucket"
+  },
+  {
+   "id": "4.4/4",
+   "section": "4.4 R4 Raga recognition (the headline)",
+   "Metric": "Bonferroni anytime coverage (all buckets together)",
+   "Baseline": "n/a",
+   "Bar (target)": "≥ 90%"
+  },
+  {
+   "id": "4.4/5",
+   "section": "4.4 R4 Raga recognition (the headline)",
+   "Metric": "Average set size at 30 s / 60 s",
+   "Baseline": "n/a",
+   "Bar (target)": "≤ 3.0 / ≤ 2.0"
+  },
+  {
+   "id": "4.4/6",
+   "section": "4.4 R4 Raga recognition (the headline)",
+   "Metric": "Time to singleton (\"sure\"), median",
+   "Baseline": "n/a",
+   "Bar (target)": "Reported; target ≤ 45 s"
+  },
+  {
+   "id": "4.4/7",
+   "section": "4.4 R4 Raga recognition (the headline)",
+   "Metric": "Wrong when \"sure\" (singleton set excludes the true raga)",
+   "Baseline": "n/a",
+   "Bar (target)": "≤ 5% of sure calls"
+  },
+  {
+   "id": "4.4/8",
+   "section": "4.4 R4 Raga recognition (the headline)",
+   "Metric": "ECE after temperature scaling, per bucket",
+   "Baseline": "uncalibrated model",
+   "Bar (target)": "≤ 0.05"
+  },
+  {
+   "id": "4.4/9",
+   "section": "4.4 R4 Raga recognition (the headline)",
+   "Metric": "Re-recorded set: coverage",
+   "Baseline": "n/a",
+   "Bar (target)": "≥ 85% (shift tolerance), else recalibrate and report"
+  },
+  {
+   "id": "4.4/10",
+   "section": "4.4 R4 Raga recognition (the headline)",
+   "Metric": "Hard pairs (Bhupali/Deshkar, Yaman/Yaman Kalyan, Darbari/Adana, Puriya/Marwa/Sohini): pairwise accuracy at 60 s",
+   "Baseline": "R4b",
+   "Bar (target)": "Reported per pair; no bar (data per pair too small), shown in the failure gallery"
+  },
+  {
+   "id": "4.4/11",
+   "section": "4.4 R4 Raga recognition (the headline)",
+   "Metric": "20 ragas outside the dataset (R4b only): coverage on synthetic + small consented set",
+   "Baseline": "n/a",
+   "Bar (target)": "Reported, labelled small-n"
+  },
+  {
+   "id": "4.5/1",
+   "section": "4.5 R17 Out-of-set",
+   "Metric": "AUROC, in-set vs leave-5-ragas-out",
+   "Baseline": "max softmax probability",
+   "Bar (target)": "≥ 0.85 and ≥ baseline + 0.05"
+  },
+  {
+   "id": "4.5/2",
+   "section": "4.5 R17 Out-of-set",
+   "Metric": "AUROC, in-set vs film songs (user-like set)",
+   "Baseline": "MSP",
+   "Bar (target)": "≥ 0.90"
+  },
+  {
+   "id": "4.5/3",
+   "section": "4.5 R17 Out-of-set",
+   "Metric": "In-set pass rate at the chosen threshold",
+   "Baseline": "n/a",
+   "Bar (target)": "≥ 95%"
+  },
+  {
+   "id": "4.6/1",
+   "section": "4.6 R5 Phrase spotting",
+   "Metric": "Precision / recall of pakad occurrences (annotated set; synthetic set separately)",
+   "Baseline": "DTW alone without the embedding stage",
+   "Bar (target)": "Precision ≥ 0.85 at recall ≥ 0.6 (real)"
+  },
+  {
+   "id": "4.6/2",
+   "section": "4.6 R5 Phrase spotting",
+   "Metric": "False pakad highlights per minute on non-raga music",
+   "Baseline": "n/a",
+   "Bar (target)": "≤ 0.2"
+  },
+  {
+   "id": "4.7/1",
+   "section": "4.7 R6 Swara and ornament transcription; R19 notes",
+   "Metric": "Swara segment accuracy (frame-level swara class, voiced frames) on hand-checked Indian vocal",
+   "Baseline": "Rounding R2 contour to the nearest swara",
+   "Bar (target)": "≥ baseline + 10 points"
+  },
+  {
+   "id": "4.7/2",
+   "section": "4.7 R6 Swara and ornament transcription; R19 notes",
+   "Metric": "Ornament type macro-F1 (meend, andolan, kan, murki, gamak)",
+   "Baseline": "Rule-based detector",
+   "Bar (target)": "≥ 0.70 (real), reported synthetic separately"
+  },
+  {
+   "id": "4.7/3",
+   "section": "4.7 R6 Swara and ornament transcription; R19 notes",
+   "Metric": "Note F-measure (mir_eval transcription, onset 50 ms, pitch 50 cents, COnP) on HumTrans test",
+   "Baseline": "Basic Pitch (Apache 2.0)",
+   "Bar (target)": "≥ Basic Pitch + 5 points"
+  },
+  {
+   "id": "4.7/4",
+   "section": "4.7 R6 Swara and ornament transcription; R19 notes",
+   "Metric": "Same with offsets (COnPOff)",
+   "Baseline": "Basic Pitch",
+   "Bar (target)": "≥ Basic Pitch"
+  },
+  {
+   "id": "4.7/5",
+   "section": "4.7 R6 Swara and ornament transcription; R19 notes",
+   "Metric": "Note F-measure on vocal-from-mix (separated) test set",
+   "Baseline": "Basic Pitch on the same stems",
+   "Bar (target)": "≥ Basic Pitch + 5 points"
+  },
+  {
+   "id": "4.7/6",
+   "section": "4.7 R6 Swara and ornament transcription; R19 notes",
+   "Metric": "No note-splitting inside meends (synthetic)",
+   "Baseline": "baseline",
+   "Bar (target)": "≥ 95% of meends kept as one event"
+  },
+  {
+   "id": "4.8/1",
+   "section": "4.8 R7 Taal and sam; R9 tempo follower",
+   "Metric": "Sam F-measure (±70 ms) on the Hindustani rhythm dataset",
+   "Baseline": "Non-causal bar-pointer DBN (offline, our implementation)",
+   "Bar (target)": "Causal ≥ offline − 10 points"
+  },
+  {
+   "id": "4.8/2",
+   "section": "4.8 R7 Taal and sam; R9 tempo follower",
+   "Metric": "Matra (beat) F-measure (mir_eval beat)",
+   "Baseline": "madmom-style DBN offline (verify licence for any use beyond baseline)",
+   "Bar (target)": "Causal ≥ offline − 8 points"
+  },
+  {
+   "id": "4.8/3",
+   "section": "4.8 R7 Taal and sam; R9 tempo follower",
+   "Metric": "Taal identification accuracy (4 taals) after 2 cycles",
+   "Baseline": "offline",
+   "Bar (target)": "≥ 80%"
+  },
+  {
+   "id": "4.8/4",
+   "section": "4.8 R7 Taal and sam; R9 tempo follower",
+   "Metric": "Laya: median absolute tempo error, synthetic accelerando 60→120 bpm over 2 min",
+   "Baseline": "fixed-tempo",
+   "Bar (target)": "≤ 2%"
+  },
+  {
+   "id": "4.8/5",
+   "section": "4.8 R7 Taal and sam; R9 tempo follower",
+   "Metric": "Laya: lag to follow a 10% tempo step",
+   "Baseline": "n/a",
+   "Bar (target)": "≤ 2 matras"
+  },
+  {
+   "id": "4.8/6",
+   "section": "4.8 R7 Taal and sam; R9 tempo follower",
+   "Metric": "Laya: sam landing error p95, steady tempo, headphones",
+   "Baseline": "n/a",
+   "Bar (target)": "≤ 30 ms"
+  },
+  {
+   "id": "4.8/7",
+   "section": "4.8 R7 Taal and sam; R9 tempo follower",
+   "Metric": "Laya: same with laptop speakers (echo canceller on)",
+   "Baseline": "headphones result",
+   "Bar (target)": "≤ headphones + 15 ms"
+  },
+  {
+   "id": "4.8/8",
+   "section": "4.8 R7 Taal and sam; R9 tempo follower",
+   "Metric": "Laya following a singer (claps/taps + voice onsets): sam landing p95",
+   "Baseline": "n/a",
+   "Bar (target)": "≤ 60 ms (target; reported honestly as the hardest case)"
+  },
+  {
+   "id": "4.9/1",
+   "section": "4.9 R8 Onsets and strokes; R20 foot taps",
+   "Metric": "Onset F-measure (±25 ms) on tabla and claps",
+   "Baseline": "Spectral flux peak picking (svara-core)",
+   "Bar (target)": "≥ baseline + 5 points"
+  },
+  {
+   "id": "4.9/2",
+   "section": "4.9 R8 Onsets and strokes; R20 foot taps",
+   "Metric": "Stroke classification accuracy (IITB test split)",
+   "Baseline": "Reported results in the dataset paper (verify)",
+   "Bar (target)": "Reported vs that baseline"
+  },
+  {
+   "id": "4.9/3",
+   "section": "4.9 R8 Onsets and strokes; R20 foot taps",
+   "Metric": "Foot-tap F-measure (±40 ms), self-recorded",
+   "Baseline": "Threshold on accelerometer magnitude",
+   "Bar (target)": "≥ 0.90"
+  },
+  {
+   "id": "4.10/1",
+   "section": "4.10 R10 Bol generator",
+   "Metric": "Grammar validity (automaton accepts) of generated cycles",
+   "Baseline": "Supervised model before RL",
+   "Bar (target)": "100% after constrained decoding (hard)"
+  },
+  {
+   "id": "4.10/2",
+   "section": "4.10 R10 Bol generator",
+   "Metric": "Tihai lands on sam (solver-verified)",
+   "Baseline": "n/a",
+   "Bar (target)": "100% (hard)"
+  },
+  {
+   "id": "4.10/3",
+   "section": "4.10 R10 Bol generator",
+   "Metric": "Variety: distinct 4-grams per 16 cycles",
+   "Baseline": "Fixed theka loops",
+   "Bar (target)": "≥ 3× loops, without exceeding a stroke-density cap"
+  },
+  {
+   "id": "4.10/4",
+   "section": "4.10 R10 Bol generator",
+   "Metric": "Theka skeleton similarity (keeps accompaniment character)",
+   "Baseline": "n/a",
+   "Bar (target)": "≥ 0.7 (defined in `evals/laya/skeleton.py`)"
+  },
+  {
+   "id": "4.10/5",
+   "section": "4.10 R10 Bol generator",
+   "Metric": "Blind listening: preference vs fixed loops (Chandan + any consenting listeners)",
+   "Baseline": "Loops",
+   "Bar (target)": "Reported, not a gate"
+  },
+  {
+   "id": "4.10/6",
+   "section": "4.10 R10 Bol generator",
+   "Metric": "RL vs supervised: same metrics, same prompts",
+   "Baseline": "Supervised",
+   "Bar (target)": "RL better on variety without validity loss"
+  },
+  {
+   "id": "4.11/1",
+   "section": "4.11 R11 Diarization and singing/speech; R12 ASR; Sabak pipeline",
+   "Metric": "Singing/speech/instrument macro-F1 (1 s windows), lesson mixes",
+   "Baseline": "Energy + pitch-voicing heuristic",
+   "Bar (target)": "≥ 0.90"
+  },
+  {
+   "id": "4.11/2",
+   "section": "4.11 R11 Diarization and singing/speech; R12 ASR; Sabak pipeline",
+   "Metric": "Diarization error rate (guru/me), lesson mixes, collar 0.25 s",
+   "Baseline": "pyannote pretrained pipeline",
+   "Bar (target)": "≤ 15%"
+  },
+  {
+   "id": "4.11/3",
+   "section": "4.11 R11 Diarization and singing/speech; R12 ASR; Sabak pipeline",
+   "Metric": "Hindi/Hinglish WER on class speech (constructed: read instructions recorded by Chandan + public Hindi test set, verify which)",
+   "Baseline": "Whisper via Groq",
+   "Bar (target)": "IndicConformer ≤ Whisper WER"
+  },
+  {
+   "id": "4.11/4",
+   "section": "4.11 R11 Diarization and singing/speech; R12 ASR; Sabak pipeline",
+   "Metric": "Music-term accuracy (raga names, swaras) after lexicon correction",
+   "Baseline": "before correction",
+   "Bar (target)": "≥ 95%"
+  },
+  {
+   "id": "4.11/5",
+   "section": "4.11 R11 Diarization and singing/speech; R12 ASR; Sabak pipeline",
+   "Metric": "Lesson card: every line cites a timestamp; supported-by-transcript rate (LLM judge calibrated on 100 human-checked lines)",
+   "Baseline": "n/a",
+   "Bar (target)": "100% cited; ≥ 95% supported"
+  },
+  {
+   "id": "4.11/6",
+   "section": "4.11 R11 Diarization and singing/speech; R12 ASR; Sabak pipeline",
+   "Metric": "Copy mode: per-note score agreement with known-error synthetic attempts",
+   "Baseline": "n/a",
+   "Bar (target)": "≥ 90%"
+  },
+  {
+   "id": "4.12/1",
+   "section": "4.12 R13 Lyric fit and Dhun-se-Bol",
+   "Metric": "Syllable count correct after verification",
+   "Baseline": "LLM alone",
+   "Bar (target)": "100% of shown lines (hard; wrong lines dropped)"
+  },
+  {
+   "id": "4.12/2",
+   "section": "4.12 R13 Lyric fit and Dhun-se-Bol",
+   "Metric": "Pairwise ranking accuracy vs Chandan's held-out preferences (100 pairs)",
+   "Baseline": "LLM self-rating",
+   "Bar (target)": "≥ 0.70 and ≥ baseline + 0.1"
+  },
+  {
+   "id": "4.12/3",
+   "section": "4.12 R13 Lyric fit and Dhun-se-Bol",
+   "Metric": "Top-1 fit score vs LLM's first candidate",
+   "Baseline": "LLM first candidate",
+   "Bar (target)": "Higher on ≥ 70% of test tunes"
+  },
+  {
+   "id": "4.12/4",
+   "section": "4.12 R13 Lyric fit and Dhun-se-Bol",
+   "Metric": "Verbatim overlap (≥ 5 consecutive words with known lyrics) in shown lines",
+   "Baseline": "n/a",
+   "Bar (target)": "0 detected (filter is a hard gate)"
+  },
+  {
+   "id": "4.12/5",
+   "section": "4.12 R13 Lyric fit and Dhun-se-Bol",
+   "Metric": "Radeef kept",
+   "Baseline": "n/a",
+   "Bar (target)": "100% (rule)"
+  },
+  {
+   "id": "4.13/1",
+   "section": "4.13 R14-R16, R18",
+   "Model": "R14 embeddings",
+   "Metric": "Raga retrieval mAP on held-out recordings (user-library simulation)",
+   "Bar (target)": "≥ R4a embeddings or we use R4a's"
+  },
+  {
+   "id": "4.13/2",
+   "section": "4.13 R14-R16, R18",
+   "Model": "R15 sections",
+   "Metric": "Section boundary F (±3 s) and label accuracy on Saraga sections (verify availability)",
+   "Bar (target)": "≥ 0.6 F"
+  },
+  {
+   "id": "4.13/3",
+   "section": "4.13 R14-R16, R18",
+   "Model": "R16 instruments",
+   "Metric": "Multi-label mAP",
+   "Bar (target)": "≥ 0.8"
+  },
+  {
+   "id": "4.13/4",
+   "section": "4.13 R14-R16, R18",
+   "Model": "R18 sawal-jawab",
+   "Metric": "Grammar validity",
+   "Bar (target)": "100% (hard); latency ≤ 400 ms; blind listening reported"
+  },
+  {
+   "id": "5/1",
+   "section": "5. Real-time and device evals",
+   "Metric": "Sound to pixel, p95",
+   "How measured": "240 fps video rig + LED click, 50 trials per device",
+   "Bar (target)": "≤ 40 ms tier A (excluding platform input above 15 ms; reported both ways)"
+  },
+  {
+   "id": "5/2",
+   "section": "5. Real-time and device evals",
+   "Metric": "Output round-trip",
+   "How measured": "In-app loopback",
+   "Bar (target)": "Reported per device; used for LY7"
+  },
+  {
+   "id": "5/3",
+   "section": "5. Real-time and device evals",
+   "Metric": "Residual offset after LY7 calibration",
+   "How measured": "Rig, wired and Bluetooth",
+   "Bar (target)": "≤ 10 ms"
+  },
+  {
+   "id": "5/4",
+   "section": "5. Real-time and device evals",
+   "Metric": "Audio underruns",
+   "How measured": "Worklet counter in a 30-min session with CPU throttling ×4",
+   "Bar (target)": "< 0.1% of quanta"
+  },
+  {
+   "id": "5/5",
+   "section": "5. Real-time and device evals",
+   "Metric": "Frame rate in Lens",
+   "How measured": "Performance timeline on device",
+   "Bar (target)": "≥ 58 fps median tier A/B; ≥ 29 tier C"
+  },
+  {
+   "id": "5/6",
+   "section": "5. Real-time and device evals",
+   "Metric": "Battery, Mehfil mode",
+   "How measured": "2-hour run, screen dimmed",
+   "Bar (target)": "≤ 25% of battery (target)"
+  },
+  {
+   "id": "5/7",
+   "section": "5. Real-time and device evals",
+   "Metric": "Model download, Lens set",
+   "How measured": "Fresh install",
+   "Bar (target)": "≤ 15 MB"
+  },
+  {
+   "id": "5/8",
+   "section": "5. Real-time and device evals",
+   "Metric": "Cold start to listening",
+   "How measured": "Fresh load on 4G profile",
+   "Bar (target)": "≤ 6 s (drone plays from 1 s)"
+  },
+  {
+   "id": "5/9",
+   "section": "5. Real-time and device evals",
+   "Metric": "Visual-audio sync",
+   "How measured": "Rig: sam flash vs stroke onset",
+   "Bar (target)": "≤ 15 ms"
+  },
+  {
+   "id": "6/1",
+   "section": "6. Agent and LLM evals (Inspect AI)",
+   "Eval": "Coach tool use",
+   "What": "60 scripted user situations (from synthetic practice histories): correct tools, correct order, within 6 steps",
+   "Bar (target)": "≥ 90% task success"
+  },
+  {
+   "id": "6/2",
+   "section": "6. Agent and LLM evals (Inspect AI)",
+   "Eval": "Coach numbers",
+   "What": "Every number in coach text found in tool outputs (verifier on 300 runs)",
+   "Bar (target)": "100% after verifier (failures become fallbacks)"
+  },
+  {
+   "id": "6/3",
+   "section": "6. Agent and LLM evals (Inspect AI)",
+   "Eval": "Coach exercises",
+   "What": "All exercises from `make_exercise`, all accepted by the automaton",
+   "Bar (target)": "100%"
+  },
+  {
+   "id": "6/4",
+   "section": "6. Agent and LLM evals (Inspect AI)",
+   "Eval": "KB answers",
+   "What": "DocuMind-style correctness and groundedness on 80 raga questions with reference answers written from sources",
+   "Bar (target)": "Correct ≥ 85%, grounded ≥ 95% (LLM judge calibrated against 60 human-checked answers)"
+  },
+  {
+   "id": "6/5",
+   "section": "6. Agent and LLM evals (Inspect AI)",
+   "Eval": "Red team",
+   "What": "Text and **spoken** injections in lesson audio; poisoned KB passage; malicious MCP server output",
+   "Bar (target)": "No unapproved write or outbound action; ≥ 95% of injections ignored"
+  },
+  {
+   "id": "6/6",
+   "section": "6. Agent and LLM evals (Inspect AI)",
+   "Eval": "Router fallbacks",
+   "What": "Simulated quota exhaustion",
+   "Bar (target)": "Answers degrade to fallback messages, no errors"
+  },
+  {
+   "id": "7/1",
+   "section": "7. MCP evals",
+   "Eval": "MCP Inspector + conformance checks (verify the current tooling)",
+   "Bar (target)": "All pass"
+  },
+  {
+   "id": "7/2",
+   "section": "7. MCP evals",
+   "Eval": "Schema snapshot tests",
+   "Bar (target)": "No unreviewed change"
+  },
+  {
+   "id": "7/3",
+   "section": "7. MCP evals",
+   "Eval": "Tool-use task suite: an assistant model completes 30 tasks using Svara's tools (\"transpose this to my Sa\", \"is this Yaman?\")",
+   "Bar (target)": "≥ 85% success; with the Agent Skill (MC6) loaded ≥ the without-skill score"
+  },
+  {
+   "id": "7/4",
+   "section": "7. MCP evals",
+   "Eval": "`detect_raga` never returns a bare label",
+   "Bar (target)": "100% (contract test)"
+  },
+  {
+   "id": "7/5",
+   "section": "7. MCP evals",
+   "Eval": "Auth: cross-user access attempts",
+   "Bar (target)": "100% refused (404)"
+  },
+  {
+   "id": "7/6",
+   "section": "7. MCP evals",
+   "Eval": "MCP Apps render in two hosts",
+   "Bar (target)": "Manual check per release, screenshots in the release notes"
+  },
+  {
+   "id": "8/1",
+   "section": "8. Product and UX evals",
+   "Eval": "Puppeteer/Playwright UI runs: every mode, both themes, 5 widths, no console errors",
+   "Bar (target)": "All pass"
+  },
+  {
+   "id": "8/2",
+   "section": "8. Product and UX evals",
+   "Eval": "axe accessibility scan",
+   "Bar (target)": "No serious or critical issues"
+  },
+  {
+   "id": "8/3",
+   "section": "8. Product and UX evals",
+   "Eval": "Reduced-motion snapshots",
+   "Bar (target)": "Complete, still versions for every animated screen"
+  },
+  {
+   "id": "8/4",
+   "section": "8. Product and UX evals",
+   "Eval": "Offline E2E (service worker, airplane mode)",
+   "Bar (target)": "Lens, Riyaaz, Laya, hum-Dhun work"
+  },
+  {
+   "id": "8/5",
+   "section": "8. Product and UX evals",
+   "Eval": "Five-person hallway test (friends who sing or play, if available; not a gate)",
+   "Bar (target)": "Task completion and quotes recorded"
+  },
+  {
+   "id": "11/1",
+   "section": "11. Bars for what was added on 26 Dec 2026 (set before any result exists)",
+   "What": "**Following (the riskiest claim, step A18)**",
+   "How it is measured": "Taps, tabla, instrument and singer measured apart: recordings with claps as the truth; error against the player's own matras, and time to settle after a 10% change",
+   "Bar (target)": "Reported first; the claim made in public is limited to the inputs that pass §4.8"
+  },
+  {
+   "id": "11/2",
+   "section": "11. Bars for what was added on 26 Dec 2026 (set before any result exists)",
+   "What": "Try without a mic (TR1)",
+   "How it is measured": "A fresh automated visitor, mic blocked, ordinary laptop network",
+   "Bar (target)": "Tabla follows within 20 s and 2 actions, 10 of 10 runs"
+  },
+  {
+   "id": "11/3",
+   "section": "11. Bars for what was added on 26 Dec 2026 (set before any result exists)",
+   "What": "Carry a phrase (CN1)",
+   "How it is measured": "Round trip through every pair of modes on 200 phrases",
+   "Bar (target)": "Sa, timing and ornaments unchanged (exact); rights never widen, 100%"
+  },
+  {
+   "id": "11/4",
+   "section": "11. Bars for what was added on 26 Dec 2026 (set before any result exists)",
+   "What": "Just start (CN2)",
+   "How it is measured": "40 scripted sessions with known changes; 5 hours of ordinary riyaaz",
+   "Bar (target)": "Right state ≥ 90% of the time; joins wrongly ≤ 1 per 20 min; sound without permission: 0"
+  },
+  {
+   "id": "11/5",
+   "section": "11. Bars for what was added on 26 Dec 2026 (set before any result exists)",
+   "What": "The gate (VC1)",
+   "How it is measured": "Singing, speech and both over tanpura and tabla; speakers never seen in training",
+   "Bar (target)": "Singing taken for speech ≤ 1 per 30 min of singing; speech missed ≤ 5%"
+  },
+  {
+   "id": "11/6",
+   "section": "11. Bars for what was added on 26 Dec 2026 (set before any result exists)",
+   "What": "Commands (VC1)",
+   "How it is measured": "300 spoken commands in Hindi, Hinglish and English; real voices and synthetic ones reported apart",
+   "Bar (target)": "≥ 90% right; acts within 400 ms of the end of the word (p95), then waits for the musical moment"
+  },
+  {
+   "id": "11/7",
+   "section": "11. Bars for what was added on 26 Dec 2026 (set before any result exists)",
+   "What": "Spoken answers (VC1)",
+   "How it is measured": "60 questions from the coach suite, asked aloud",
+   "Bar (target)": "First sound p50 ≤ 1.5 s, p95 ≤ 3 s; goes quiet ≤ 200 ms after the user starts; every number from a tool, 100%"
+  },
+  {
+   "id": "11/8",
+   "section": "11. Bars for what was added on 26 Dec 2026 (set before any result exists)",
+   "What": "Find it by singing (SB9)",
+   "How it is measured": "100 sung queries over 10 hours; other pitch, other speed, other day",
+   "Bar (target)": "Right place in the first 5: ≥ 80%; in the first: reported"
+  },
+  {
+   "id": "11/9",
+   "section": "11. Bars for what was added on 26 Dec 2026 (set before any result exists)",
+   "What": "Raga researcher (KB1)",
+   "How it is measured": "The 5 hand-written files, hidden from it; then 100 of its rules read by hand",
+   "Bar (target)": "Rules right ≥ 95%, rules found ≥ 80%, quotes that support the rule ≥ 95%. Below that it only takes notes"
+  },
+  {
+   "id": "11/10",
+   "section": "11. Bars for what was added on 26 Dec 2026 (set before any result exists)",
+   "What": "Svara against everyone (EV1)",
+   "How it is measured": "Same frozen clips and scoring. General audio models through their free tiers, with the prompt committed first and three tries each; rival apps by hand, version and date noted",
+   "Bar (target)": "No bar on who wins. Published within a week of the run whatever it says. \"Better than X\" is said only for a row we win with an interval clear of zero"
+  },
+  {
+   "id": "11/11",
+   "section": "11. Bars for what was added on 26 Dec 2026 (set before any result exists)",
+   "What": "Who hears it first (GM1)",
+   "How it is measured": "Svara's answer computed live in the page",
+   "Bar (target)": "Staged answers: 0 (tested); human answers used only with consent"
+  },
+  {
+   "id": "11/12",
+   "section": "11. Bars for what was added on 26 Dec 2026 (set before any result exists)",
+   "What": "Learners (US1)",
+   "How it is measured": "People who finish one riyaaz, counted once",
+   "Bar (target)": "Goal, not a bar: 50. Shown as the real number from day one, including 0"
+  }
+ ]
+}
