@@ -1,1 +1,2 @@
 date_utc,week,kernel,purpose,accelerator,gpu_hours,status,note
+2026-12-26,2026-W52,svara-film-looks,eight ways of painting the girl,2x T4,0.05,error,stopped before the model: the runner started in a folder that was not there

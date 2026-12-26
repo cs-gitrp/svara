@@ -38,7 +38,7 @@ exclude = ["/tests/", "/kaggle/"]
 files = ["ml/src", "schema/src", "tools"]
 
 [[tool.mypy.overrides]]
-module = ["scipy.*", "soundfile.*", "fontTools.*", "uharfbuzz.*"]
+module = ["scipy.*", "soundfile.*", "librosa.*", "fontTools.*", "uharfbuzz.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]
