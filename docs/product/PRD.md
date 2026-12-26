@@ -54,12 +54,12 @@ clap or play in time: the tabla joins. You speak: it listens. You stop: it says 
 
 | Need | Today | Evidence |
 |---|---|---|
-| Feedback in raga terms, not pitch terms | Apps score pitch against a fixed exercise. "You were flat" is not "komal Ni is varjya in Yaman". | Riyaz's own description centres on singing exercises and pitch feedback ([YourStory](https://yourstory.com/weekender/music-learning-app-riyaz-hits-right-note-self-learners-technology)); NaadSadhana is a pitch-accurate practice instrument ([App Store](https://apps.apple.com/in/app/naadsadhana/id1348181386)) |
+| Feedback in raga terms, not pitch terms | Mostly pitch against a fixed exercise. Since November 2026 two small open projects also flag held notes outside the raga (Naad AI, with times; riyaz by anishk23733, live, with cents). Rules that depend on direction, kan told apart from a mistake, and a published precision were not found for Hindustani | [rivals, §2](../research/rivals-2026-12.md); Riyaz's own description centres on singing exercises and pitch feedback ([YourStory](https://yourstory.com/weekender/music-learning-app-riyaz-hits-right-note-self-learners-technology)) |
 | Real-time feedback, wide raga coverage | Research tools are offline and cover few ragas | A Plaksha University 2025 review of raga-identification tools lists "lacks real-time feedback" and "limited raga coverage" as the main gaps (verify the exact citation before quoting) |
-| A tabla that follows you | Fixed or tapped tempo in most apps. NaadSadhana's instruments respond to your singing in real time, on Apple devices only, and its pages don't say they follow your tempo. Sangat's harmonium waits for you line by line | [NaadSadhana](https://apps.apple.com/us/app/id1348181386) (step A1 checks by hand what it really does); iLehra, TaalMala, Lehra Studio, Bandish: tempo set by a slider or a tap (verify each in its store listing) |
+| A tabla that follows you | Fixed, tapped or ramped tempo in every Indian app read. NaadSadhana's maker: "you set the tempo"; its band follows your loudness and your notes. Sangat's harmonium waits for you line by line | [rivals, §1](../research/rivals-2026-12.md), read 26 Dec 2026. Open: trying NaadSadhana on an iPhone, and Timml with iTablaPro over Ableton Link, which may already add up to a tabla that follows a voice |
 | Any song as sargam | Hand-made notations of a few hundred songs; typed-note converters; Western notation from audio | notesandsargam.com (hand-made, ~400 songs, verify); SwarLipi converts typed or staff notes only ([App Store](https://apps.apple.com/app/id6779403674)); Matra Studio does song to chords and a sargam view, invite-only, staff notation in beta ([TechBloat](https://www.techbloat.com/software/matra-studio/)); Songscription does audio to sheet music ([TechCrunch](https://techcrunch.com/2025/06/30/songscription-launches-an-ai-powered-shazam-for-sheet-music)) |
 | Learning from your own guru | Voice notes on WhatsApp, replayed by hand | Sadhana AI turns a recording into sargam to correct and play against; it doesn't say it tells teacher from student or speech from singing ([Sadhana AI](https://sadhana-ai.com/learn/notation), read 26 Dec 2026) |
-| Honest confidence | "It's Yaman, 87%" with no idea what 87% means | Sangat publishes its pitch accuracy (99.7% on nine singers, its own figure); SwaraSense shows confidence bars. No app was found that says how often its *raga* answer is right, or that waits until it knows |
+| Honest confidence | "It's Yaman, 87%" with no idea what 87% means | twelveswaras has calibrated confidence and says "not sure", with 71% right on 80 real Carnatic clips and no real-room benchmark for Hindustani yet. Naad AI publishes 16 of 96 right on concert recordings. A *set* with a promised hit rate at each listening length was not found |
 
 ### 2.2 Why now
 
@@ -70,8 +70,9 @@ clap or play in time: the tabla joins. You speak: it listens. You stop: it says 
   [Hindustani rhythm dataset](https://compmusic.upf.edu/hindustani-rhythm-dataset)).
 - Assistants now open interactive UIs from tools (MCP Apps, [MCP blog](https://blog.modelcontextprotocol.io/posts/2026-01-26-mcp-apps/)),
   so a swar ladder can live inside Claude or ChatGPT.
-- Live generative music models are open (Magenta RealTime 2, [Magenta](https://magenta.tensorflow.org/magenta-realtime-2)),
-  but they are trained mostly on Western instrumental music and don't know taal or raga. The structure gap is open.
+- Live generative music models are open and now listen: Magenta RealTime 3 (8 Dec 2026) plays along and follows a piano that speeds up
+  ([Google](https://magenta.withgoogle.com/magenta-realtime-3)),
+  but nothing about taal, sam or raga was found on their pages.
 
 ### 2.3 The market
 
@@ -389,7 +390,9 @@ Targets, not results. Model quality bars live in [EVALS](EVALS.md) and are pre-r
 |---|---|---|---|
 | Riyaz (MusicMuni) | Singing lessons with pitch feedback; large user base | Raga grammar feedback on free singing, taal following, song-to-sargam, published accuracy | [YourStory](https://yourstory.com/weekender/music-learning-app-riyaz-hits-right-note-self-learners-technology) |
 | NaadSadhana | 27 instruments, 413 ragas; the band responds to your singing in real time; practice streaks; Apple only; Pro $49.99/yr (US store) | You choose the raga, it doesn't hear it; following your tempo isn't stated (a 2019 review says the tabla "adapts"; step A1 checks); Android and the browser; grammar feedback; published accuracy; your guru's lessons | [App Store](https://apps.apple.com/in/app/naadsadhana/id1348181386) |
-| **Sangat** (closest rival) | Hindustani riyaaz in the browser, iOS and Android, free (Pro ₹99/mo): harmonium, tabla and tanpura play a line and wait while you sing it back, then show which notes were off; finds your Sa; hum to sargam; MIDI and MusicXML; says tomorrow what to work on; publishes 99.7% pitch accuracy on nine singers | Following your tempo; notes a raga forbids; meend and fast turns ("hardest", its words); class recordings with two voices; live raga; a coach you can ask; MCP | [Sangat](https://getsangat.com/), read 26 Dec 2026 |
+| **Naad AI** (closest to our centre) | Open source (MIT), web and Android, 125 raags, one developer, since 17 Nov 2026: live raag, held notes outside the raag with their times, paltas built from your own weak notes, a daily plan that cites your measurements, a guru's recorded phrase to practise against, published accuracy | Following your tempo; class recordings; finding a phrase by singing; how often its rule check is right; taal beyond a set tempo | [README](https://github.com/aninditamondal303/NaadAI), read 26 Dec 2026 |
+| **twelveswaras** | 40 Carnatic and 30 Hindustani ragas (Hindustani as a preview), calibrated, says "not sure", an MCP server since 12 Nov 2026. Its recogniser is AGPL: **never read its code** | Practice, taal, following, transcription | [README](https://github.com/twelveswaras/twelveswaras), read 26 Dec 2026 |
+| **Sangat** | Hindustani riyaaz in the browser, iOS and Android, free (Pro ₹99/mo): harmonium, tabla and tanpura play a line and wait while you sing it back, then show which notes were off; finds your Sa; hum to sargam; MIDI and MusicXML; says tomorrow what to work on; publishes 99.7% pitch accuracy on nine singers | Following your tempo; notes a raga forbids; meend and fast turns ("hardest", its words); class recordings with two voices; a live raga (it names the closest raga of a song you add); a coach you can ask; MCP | [Sangat](https://getsangat.com/), read 26 Dec 2026 |
 | Sadhana AI | Recording to sargam that you correct, then play along with note-by-note pitch scoring; iOS, Android | Weak on dense accompaniment, several voices and ornaments (its words); teacher or student; raga grammar; taal | [Sadhana AI](https://sadhana-ai.com/learn/notation) |
 | SwaraSense | Free, open-source (AGPL) raga-aware music workstation: rolling raga guess from the mic, finds Sa, confidence bars; web, Windows, Android; Carnatic first | Measured accuracy; practice; following; it is a studio, not a teacher. **Never copy its code: AGPL** | [GitHub](https://github.com/theflighttechofficial/SwaraSense) |
 | Sahana Sabha, SwarDrishti | Carnatic tools that flag out-of-tune notes against a chosen raga; ear training with per-note scores | Hearing which raga; which notes are forbidden and why; following; memory | [Sahana](https://sahana.app/content/tools/swara-detector.html), [SwarDrishti](https://www.swardrishti.me/) |
@@ -405,20 +408,17 @@ Targets, not results. Model quality bars live in [EVALS](EVALS.md) and are pre-r
 | iLehra, TaalMala, Lehra Studio, Bandish | Tabla and lehra loops | Following the player; sam landing with tihais; tuning to Sa | verify (store listings) |
 | Moises Studio | Stem separation, chords, practice tools | Indian structure; sargam | moises.ai (verify features) |
 | Suno Studio 2.0 | Song generation | Teaching; structure; your own performance | suno.com (verify version) |
-| Magenta RealTime 2 | Open-weights live music generation, ~200 ms control latency | Indian structure; trained mostly on Western instrumental music; it generates, doesn't listen or teach | [Magenta](https://magenta.tensorflow.org/magenta-realtime-2) |
+| Magenta RealTime 3 | Open weights, listens to live playing and plays along, following its tempo; 8 Dec 2026 | Taal and sam; teaching; phones (it needs an Apple computer) | [Google](https://magenta.withgoogle.com/magenta-realtime-3) |
 
-The discussion mentioned "Magenta RealTime 3, open weights, 8 Dec 2026". The search on 24 Dec 2026 found Magenta
-RealTime 2 (2.4B parameters, open weights); whether a v3 exists needs checking.
+**Where Svara stands, honestly (about forty products and papers read on 26 Dec 2026, none installed; [the file](../research/rivals-2026-12.md)):**
 
-**Where Svara stands, honestly (eight rivals' own pages read on 26 Dec 2026):**
-
-| Not found in any of them | They have it; ours must be measurably better | Everyone has it; ours must simply be excellent |
+| Not found | Somebody has it; ours must be measurably better, or say nothing | Everyone has it; ours must simply be excellent |
 |---|---|---|
-| A tabla or lehra that says it follows your **tempo** and lands on sam | Hum to sargam (Sangat, Hum To Notes): ours keeps meend and ornaments as curves | Tanpura, taal loops, tuner |
-| Feedback on notes the raga **forbids**, with when and by how much | Recording to sargam (Sadhana AI): ours separates guru, student, song and speech | Streaks and progress |
-| **Finding a phrase in your own recordings by singing it** | Live raga guess (SwaraSense): ours says how often it is right, and waits | Finding your Sa |
-| A class recording split into guru, student, singing and talking | Talking coach (ROLI, piano): ours works while you sing | MIDI and MusicXML export |
-| An MCP server for Indian music; an open test of who hears ragas best | Memory of what to fix (Sangat, one day): ours is per phrase, over months | |
-| **All of it joined by one phrase you can carry** | | |
+| An Indian music app that says its tabla or lehra follows your **tempo** (the idea itself is from 2007) | Notes the raga forbids (Naad AI, riyaz): ours knows direction and kan, gives a reason with a source, and publishes how often it is right | Tanpura, taal loops, tuner |
+| **Finding a phrase in your own recordings by singing it** | A raga name that can say "not sure" (twelveswaras): ours is a set with a promised hit rate, tested on Hindustani in real rooms | Streaks and progress |
+| A class recording split into guru, student, singing and talking | Practice from your own weak notes (Naad AI): ours is per phrase, and the phrase can be your guru's | Finding your Sa |
+| Following **and** raga terms **and** memory in one product | Hum to sargam (Sangat, Hum To Notes): ours keeps meend and ornaments as curves | MIDI and MusicXML export |
+| **All of it joined by one phrase you can carry** | An MCP server (twelveswaras, for raga names): ours practises, transcribes and compares | |
+| | A test of who hears ragas best (UniVerse includes some): ours is only raga music, against seconds heard | |
 
-The word "first" is used only for the left column, and only after step A1 has checked it again.
+The word "first" is not used at all. The left column is said as "I found no other", with the date.
