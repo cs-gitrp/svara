@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # the bar check compares each bar with its first commit
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          working-directory: backend
+          cache-dependency-glob: backend/uv.lock
+      - run: uv sync --locked
+      - run: bash tools/check.sh
+
+  no-downloaders:
+    # the guard has to catch a planted one, not only find nothing
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 backend/tools/check_sources.py
+      - name: a planted downloader must fail
+        run: |
+          printf 'import yt_%s\n' dlp > backend/ml/planted.py
+          if python3 backend/tools/check_sources.py; then echo "the guard is asleep"; exit 1; fi
+
+  secrets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: |
+          docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.21.2 git /repo --redact --no-banner
