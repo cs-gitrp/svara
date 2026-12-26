@@ -31,17 +31,17 @@ nobody can check whether it was really Yaman.
 
 - Indian music learners are a real, paying market: Riyaz (MusicMuni) reported 2.7 million downloads, about 150,000
   monthly active users and about 25,000 paid users ([YourStory](https://yourstory.com/weekender/music-learning-app-riyaz-hits-right-note-self-learners-technology)).
-- Today's apps either check pitch against a fixed exercise (Riyaz), or turn audio into Western-style
-  chords and notes (Matra Studio, Klangio, Songscription). The closest rival, Sangat, is free, runs in the browser, finds your Sa,
-  writes a hummed tune as sargam and publishes its pitch accuracy ([Sangat](https://getsangat.com/sargam-notes/)).
-- **Most single features of Svara exist somewhere. What was not found in any of eight rivals read on 26 Dec 2026:** a tabla
-  that says it follows your tempo, feedback on notes a raga forbids, a class recording split into guru and student, finding a
-  phrase in your own recordings by singing it, and a raga name with a measured "can't tell yet". And none joins them up. The
-  full comparison is in [PRD §12](docs/product/PRD.md), and the case against this plan is in [REDTEAM](docs/product/REDTEAM.md).
-- Most tabla apps (iLehra, TaalMala, Lehra Studio) play at a fixed or tapped tempo. NaadSadhana's
-  instruments respond to your singing in real time, on Apple devices only; its pages don't say it follows your tempo
-  ([App Store](https://apps.apple.com/us/app/id1348181386)).
-- Generative music models (Magenta RealTime, Suno) are Western and generic. They make music; they don't teach it.
+- **Most single features of Svara exist somewhere.** Free apps already draw your pitch live, write a hum as sargam, flag a note outside
+  the raga and practise the notes you are weak on ([Naad AI](https://github.com/aninditamondal303/NaadAI) is the closest to us; also
+  [Sangat](https://getsangat.com/) and [riyaz](https://github.com/anishk23733/riyaz)). [twelveswaras](https://github.com/twelveswaras/twelveswaras)
+  names ragas with calibrated confidence and has an MCP server.
+- **What was not found** in about forty products and papers read on 26 Dec 2026: an Indian music app that says its tabla follows *your*
+  tempo, and one that finds a phrase in your own recordings when you sing it. NaadSadhana's band answers your singing, at a tempo
+  you set. No product was found that follows, corrects in the language of the raga *and* remembers.
+- **The idea of following is not new.** A robotic Indian drummer followed a sitarist's tempo in 2007, and Magenta RealTime 3 plays along with
+  live music today. What Svara adds is the taal: a cycle, its sam, and a tihai that ends on it with you.
+- What we read, with quotes and links: [rivals, December 2026](docs/research/rivals-2026-12.md). The case against this plan:
+  [REDTEAM](docs/product/REDTEAM.md). "Better than" is said here only once it has been measured on the same clips.
 
 ## The files
 
