@@ -577,7 +577,7 @@ def thrown(s: Set, t: float) -> None:
         u = t - at_
         if not 0 <= u < 2.6:
             continue
-        way, fall = ((V([-1.75, -0.55, 2.55]), 1.15), (V([0.75, -2.10, 0.50]), 0.55), (V([0.95, -0.90, 2.30]), 1.0), (V([-0.35, -1.95, -0.62]), 0.10))[i % 4 if i < len(notes) - 6 else 2 * (i % 2)]
+        way, fall = ((V([-1.75, -0.55, 2.55]), 1.15), (V([0.75, -2.10, 0.50]), 0.55), (V([0.95, -0.90, 2.30]), 1.0), (V([-0.35, -1.95, -0.62]), 0.10))[i % 4 if i < len(notes) - 6 else 2 - i % 2]
         way = way * (0.9 + 0.2 * math.sin(3.7 * i))
         where = out + way * (1 - math.exp(-1.1 * u)) * 1.25 - V([0, 0, fall * u * u * 0.5])
         where = clear(hers, aside(t, where[None]))[0]
