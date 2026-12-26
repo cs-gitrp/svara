@@ -1,0 +1,35 @@
+# for Chandan, not for readers of the repo
+/private/
+# python
+.venv/
+__pycache__/
+*.py[cod]
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.hypothesis/
+# rust
+target/
+# web
+node_modules/
+.next/
+out/
+dist/
+next-env.d.ts
+*.tsbuildinfo
+.vercel/
+.env
+.env.*
+!.env.example
+# audio, datasets and weights never go in git, except the few clips and samples that are ours or CC0 (see backend/tools/check_media.py)
+/data/
+*.npz
+*.npy
+*.parquet
+*.safetensors
+*.pt
+*.ckpt
+.kaggle-out/
+# films and frames of other people's work, kept only on this PC
+/docs/design-research/frames/
+/.scratch/

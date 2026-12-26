@@ -1,0 +1,12 @@
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.webp binary
+*.mp4 binary
+*.webm binary
+*.wav binary
+*.ogg binary
+*.opus binary
+*.wasm binary
+*.onnx binary
+*.woff2 binary
