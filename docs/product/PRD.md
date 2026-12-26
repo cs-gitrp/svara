@@ -260,7 +260,7 @@ Priority: **P0** must ship in v1 · **P1** should ship · **P2** if time allows.
 | PL2 | **On-device inference** | P0 | Pitch, tonic, raga, taal, onset models run in the browser (WebGPU, WASM fallback). | Model sizes within the TRD budget; works on the reference phone and a low-end phone |
 | PL3 | **Latency budget** | P0 | Sound to screen ≤ 40 ms; audio output never glitches. | Measured on device (TRD §5.4); audio underruns < 0.1% of render quanta |
 | PL4 | **Device tiers** (added in planning) | P0 | Svara measures the device on first run and picks model sizes and frame rates. | Three tiers defined and tested |
-| PL5 | **Native shell** (added in planning) | P2 | Android/iOS app (Capacitor) for lower audio latency and background tanpura. | Native audio path latency measured vs PWA |
+| PL5 | **Native shell** | dropped | Chandan, 26 Dec 2026: Svara is a web app, desktop first. It can be installed from the browser and works offline. What the web can't do (TRD §5.4) is said plainly in the app. | None |
 | PL6 | **Models page and model cards** | P0 | Every model: data, metrics, licence, limits, size. Like DocuMind's M5. | Every model has a card with real numbers |
 
 ### 5.12 Added after the gap check of 26 Dec 2026
@@ -369,7 +369,7 @@ Targets, not results. Model quality bars live in [EVALS](EVALS.md) and are pre-r
 | 9 | MCP and integrations | MC1-MC6 |
 | 10 | Accounts, payments, teacher tier, DPDP | AC1-AC6 |
 | 11 | Production infrastructure and hardening | TRD §11-§13 |
-| 12 | Mobile shell, home page story, launch | PL4-PL6, LN8, LN9, launch |
+| 12 | The film and the room finished, launch | PL4-PL6, LN8, LN9, launch |
 | Across phases | Added 26 Dec (PLAN steps A1-A23) | TR1-2, US1, CN1 (1); LN13, KB1, EV1, GM1 (2); EV2 (2, 12); US2, CN2 (4); SB9 (6); VC1 (8); OS1 (12) |
 | Later | P2 items | PL7, LN10, RY9, RY10, DH11, BL7, CO7, MC7, MC8, JB1, JB2 |
 

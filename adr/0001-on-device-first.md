@@ -21,7 +21,7 @@ screen. Device tiers (TRD §5.6) choose model sizes.
 - Testing needs real phones; Chandan's GT 730 PC is not a valid test device for in-browser AI.
 - Server cost scales with uploads, not with practice minutes (TRD §11.1).
 - Privacy is a property of the architecture, not only of a policy.
-- iOS Safari limits (no vibration, background audio) push some features to the native shell later.
+- iOS Safari limits (no vibration, background audio) leave some features out on iPhones. (On 26 Dec 2026 the native shells were dropped: Svara is a web app, desktop first.)
 
 ## Alternatives considered
 

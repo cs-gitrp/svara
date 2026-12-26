@@ -49,7 +49,7 @@ nobody can check whether it was really Yaman.
 |---|---|
 | [PRD](docs/product/PRD.md) | Vision, problem with evidence, personas, principles, every feature with ID, priority and acceptance, wow moments, metrics, non-goals, phases, roadmap, competitors |
 | [TRD](docs/product/TRD.md) | Architecture (diagrams), every component, real-time audio engine, data model, APIs, MCP tools and Apps, A2A card, every model to train, agent design, infra, observability, security, DPDP, payments, risks, licences |
-| [DESIGN](docs/product/DESIGN.md) | The visual identity: Bhatkhande notation as the UI language, the swar ladder, the taal wheel, the samay chakra map, motion, sound design, every state |
+| [DESIGN](docs/product/DESIGN.md) | The idea, the opening film, the mark, the room everything hangs in, the accents, the cursor that plays, every state |
 | [EVALS](docs/product/EVALS.md) | Every metric, dataset, baseline, ground truth source, pre-registered pass bar and CI gate |
 | [DATA](docs/product/DATA.md) | Every dataset, model weight and API, with link, licence, size, use and what production needs |
 | [PLAN](docs/product/PLAN.md) | Phases with day-level steps, the demo slice first, tick boxes for every deliverable |
