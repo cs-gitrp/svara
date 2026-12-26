@@ -1,0 +1,20 @@
+{
+ "registered": "2026-12-26",
+ "source": "PLAN.md steps 5 and 8; adds to EVALS.md 4.2, whose bars for the learned tracker stay as they are",
+ "rule": "Written before the measurement. Never edited: a deviation is a new dated file in this folder, with the reason, written before the next run.",
+ "seen_before": "The tracker (core/svara-core/src/voice.rs) was written and passed its unit tests on made-up voices. It had not been run on any recorded singer when this was written.",
+ "engine": "frontend/web/public/engine/svara.wasm, the file the app ships, fed the recording as a microphone would, at the recording's own rate. It answers live: nothing is corrected afterwards. The result names its hash.",
+ "data": "vocadito (Bittner et al. 2021, Zenodo 5578807, CC BY 4.0): 40 solo singers, pitch corrected by hand. Clips 1 to 10 may be used to set the tracker's numbers. Clips 11 to 40 are run once for the record.",
+ "baseline": "librosa's pYIN, which hears the whole recording before it answers, on the same clips, with the same lowest and highest note and an answer every 10 ms. The hand corrections began from pYIN's own answers, which favours it.",
+ "words": {
+  "RPA": "of the moments where someone sings, the share where the pitch is within 50 cents",
+  "RCA": "the same, forgiving a wrong octave",
+  "OA": "of all moments, the share that is right: the pitch within 50 cents, or silence called silence"
+ },
+ "bars": [
+  { "id": "V1", "what": "RPA, all moments of clips 11 to 40 together", "bar": "at least the baseline's minus 2.0 points" },
+  { "id": "V2", "what": "OA, the same moments", "bar": "at least the baseline's minus 2.0 points" },
+  { "id": "V3", "what": "Wrong octaves: RCA minus RPA", "bar": "at most 1.0 point" },
+  { "id": "V4", "what": "Time to answer for 10 ms of sound at 48 kHz on this PC (one thread, the shipped file in Chrome)", "bar": "median at most 0.5 ms" }
+ ]
+}
