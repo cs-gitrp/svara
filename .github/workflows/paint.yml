@@ -26,8 +26,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        look: [gouache, glass, wash, pastel, impasto, lino]
-        picture: ["0066", "0108"]
+        look: [impasto]
+        picture: ["0036", "0066", "0108", "0110"]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/cache/restore@v4
