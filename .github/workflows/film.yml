@@ -1,4 +1,4 @@
-# Draws the opening film's pictures, many machines at once. Only on branches called film/*.
+# Draws the opening film's pictures, many machines at once, and puts them together. Only on branches called film/*.
 name: film
 on:
   push:
@@ -16,6 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
+        size: [1600x900, 900x1600]
         part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
     steps:
       - uses: actions/checkout@v4
@@ -24,9 +25,31 @@ jobs:
           path: ~/blender
           key: blender-5.2.6
       - name: Draw every twentieth picture, starting with this one's
-        run: bash film/draw.sh puppet ${{ matrix.part }}:705:20 640x360 12
+        run: bash film/draw.sh puppet ${{ matrix.part }}:705:20 ${{ matrix.size }} 40
       - uses: actions/upload-artifact@v4
         with:
-          name: film-${{ matrix.part }}
+          name: ${{ matrix.size }}-${{ matrix.part }}
           path: film/out/puppet
           retention-days: 5
+  film:
+    needs: draw
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        size: [1600x900, 900x1600]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: ${{ matrix.size }}-*
+          path: film/out/puppet
+          merge-multiple: true
+      - name: Put the pictures together (the sound is added where it is made)
+        run: bash film/join.sh film/out/puppet film/out/film-${{ matrix.size }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: film-${{ matrix.size }}
+          path: film/out/film-*
+          retention-days: 14

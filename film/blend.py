@@ -24,7 +24,7 @@ def towards(way: np.ndarray) -> Any:
     return mathutils.Vector(way).to_track_quat("-Z", "Y").to_euler()
 
 
-def run(build: Callable[[float, bool], None], rate: int, look: str = "AgX - Punchy", bounces: int = 6) -> None:
+def run(build: Callable[[float, bool], None], rate: int, view: str = "AgX", look: str = "AgX - Punchy", bounces: int = 6) -> None:
     a = argparse.ArgumentParser()
     a.add_argument("out")
     a.add_argument("--frames", default="0:1", help="first:last:step")
@@ -60,9 +60,9 @@ def run(build: Callable[[float, bool], None], rate: int, look: str = "AgX - Punc
             cy.device = "GPU"
         w, h = (int(v) for v in o.size.split("x"))
         scene.render.resolution_x, scene.render.resolution_y, scene.render.resolution_percentage = w, h, 100
-        scene.view_settings.view_transform = "AgX"
+        scene.view_settings.view_transform = view
         scene.view_settings.look = look
-        assert (scene.view_settings.view_transform, scene.view_settings.look) == ("AgX", look)  # one wrong machine would make the film flicker
+        assert (scene.view_settings.view_transform, scene.view_settings.look) == (view, look)  # one wrong machine would make the film flicker
         scene.render.image_settings.file_format = "PNG"
         scene.render.filepath = str(file)
         build(t, not o.no_fuzz)

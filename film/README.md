@@ -14,15 +14,16 @@ everything stands still. Then it bursts.
 | `story.py`, `acting.py` | What she does and when, from the needle to the horn, in one take |
 | `puppet/scene.py` | Every picture, built from nothing: the girl, the horn, the light, the eye. The last one is exactly the page's first |
 | `kit.py`, `blend.py` | Shapes, and what every Blender scene shares |
-| `draw.sh` | Draws on a machine that has nothing yet |
+| `draw.sh`, `join.sh` | Draw on a machine that has nothing yet, and put the pictures together |
 
 ```
 python film/sounds.py && python film/score.py film
-bash film/draw.sh puppet 0:705:1 1280x720 64
+bash film/draw.sh puppet 0:705:1 1600x900 40 && bash film/join.sh film/out/puppet film/out/film-1600x900
 ```
 
 Pictures and music land in `film/out/`, which is not kept in git: everything here can be made again. She moves fifteen times a
-second, as a puppet does; the light, the horn and the eye move thirty.
+second, as a puppet does; the light, the horn and the eye move thirty. It is staged twice: lying, and standing for phones
+(`900x1600`), where the room is tall and the instruments hang above her.
 
 The same eleven seconds were first drawn in three styles, to choose from: this one, cut paper (`paper/`) and painted
 (`painted/`). `python film/score.py test` is their sound. The puppet as it was for that test is at commit `06ca47c`.
