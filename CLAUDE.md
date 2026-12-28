@@ -31,7 +31,6 @@ Rules:
   DEFENSE in `~/.claude/state/private/`.
 - **GitHub gets one or two finished pieces a day** (Chandan, 26 Dec 2026), the rest waits on local branches.
   Commit dates are never changed: they prove the bars came first.
-- **Backups go to the cloud only, never to C:** (Chandan, 28 Dec 2026). No local backup copies anywhere, and don't run
-  `svara-bundle.sh` or `svara-snapshot.sh`: they write to C:. Unpushed branches and private files go to private storage, never to this
-  public repo as a backup. How, and whether it is set up yet: `~/.claude/state/backup.md`.
+- **Backups go to the cloud only, never to C:** (Chandan, 28 Dec 2026): `bash ~/.claude/code-backup.sh svara` after real work, to a private
+  repo. This public repo is never used as a backup. Temporary files go in `E:/chandan/.cache/tmp`, agents' files included.
 - Never touch another session's working copy (`distill*`, `documind*`, `cardiosense*`, `cs-*`).
