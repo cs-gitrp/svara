@@ -29,6 +29,9 @@ Rules:
   copy SwaraSense's or any other AGPL code.
 - `DEFENSE.md` and `START-PROMPT.md` are for Chandan, not for readers of the repo: keep them in `private/` (git-ignored), with a copy of
   DEFENSE in `~/.claude/state/private/`.
-- **GitHub gets one or two finished pieces a day** (Chandan, 26 Dec 2026), the rest waits locally with a copy on C:
-  (`bash /e/chandan/.tools/svara-bundle.sh`). Commit dates are never changed: they prove the bars came first.
+- **GitHub gets one or two finished pieces a day** (Chandan, 26 Dec 2026), the rest waits on local branches.
+  Commit dates are never changed: they prove the bars came first.
+- **Backups go to the cloud only, never to C:** (Chandan, 28 Dec 2026). No local backup copies anywhere, and don't run
+  `svara-bundle.sh` or `svara-snapshot.sh`: they write to C:. Unpushed branches and private files go to private storage, never to this
+  public repo as a backup. How, and whether it is set up yet: `~/.claude/state/backup.md`.
 - Never touch another session's working copy (`distill*`, `documind*`, `cardiosense*`, `cs-*`).
