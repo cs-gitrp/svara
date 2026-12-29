@@ -1,0 +1,130 @@
+{
+ "date": "2026-12-29",
+ "what": "following: tabla",
+ "bar_file": "evals/bars/2026-12-26-following.json",
+ "engine_sha256": "9b49aae5832b22a9567f547a9f57821bc8c050a7afaca974dec7d1ef9c6e1395",
+ "recordings": 11,
+ "players": 1,
+ "rows": {
+  "F8": {
+   "marked": {
+    "60%": {
+     "ours": 0.606,
+     "offline_stiff": 0.875,
+     "offline_loose": 0.875,
+     "points_behind": 26.9
+    },
+    "80%": {
+     "ours": 0.64,
+     "offline_stiff": 0.842,
+     "offline_loose": 0.824,
+     "points_behind": 20.2
+    },
+    "100%": {
+     "ours": 0.637,
+     "offline_stiff": 0.868,
+     "offline_loose": 0.88,
+     "points_behind": 24.3
+    },
+    "120%": {
+     "ours": 0.676,
+     "offline_stiff": 0.899,
+     "offline_loose": 0.911,
+     "points_behind": 23.5
+    },
+    "60 to 120%": {
+     "ours": 0.53,
+     "offline_stiff": 0.881,
+     "offline_loose": 0.853,
+     "points_behind": 35.1
+    },
+    "120 to 60%": {
+     "ours": 0.547,
+     "offline_stiff": 0.873,
+     "offline_loose": 0.863,
+     "points_behind": 32.6
+    },
+    "all": {
+     "ours": 0.606,
+     "offline_stiff": 0.873,
+     "offline_loose": 0.868,
+     "points_behind": 26.7
+    },
+    "by_theka": {
+     "SK_teentaal": 0.985,
+     "SK_teentaal_drut": 0.976,
+     "SK_teentaal_mahadrut": 0.784,
+     "SK_teentaal_punjabi": 0.176,
+     "SK_teentaal_vilambit": 0.154,
+     "SK_dadra": 0.941,
+     "SK_roopak": 0.968,
+     "SK_ektaal": 0.411,
+     "SK_ektaal_drut": 0.811,
+     "SK_ektaal_vilambit": 0.21,
+     "SK_jhoomra": 0.253
+    }
+   },
+   "heard": {
+    "60%": {
+     "ours": 0.539,
+     "offline_stiff": 0.814,
+     "offline_loose": 0.813,
+     "points_behind": 27.5
+    },
+    "80%": {
+     "ours": 0.578,
+     "offline_stiff": 0.796,
+     "offline_loose": 0.789,
+     "points_behind": 21.8
+    },
+    "100%": {
+     "ours": 0.602,
+     "offline_stiff": 0.854,
+     "offline_loose": 0.865,
+     "points_behind": 26.3
+    },
+    "120%": {
+     "ours": 0.619,
+     "offline_stiff": 0.868,
+     "offline_loose": 0.909,
+     "points_behind": 29.0
+    },
+    "60 to 120%": {
+     "ours": 0.518,
+     "offline_stiff": 0.836,
+     "offline_loose": 0.819,
+     "points_behind": 31.8
+    },
+    "120 to 60%": {
+     "ours": 0.531,
+     "offline_stiff": 0.847,
+     "offline_loose": 0.831,
+     "points_behind": 31.6
+    },
+    "all": {
+     "ours": 0.565,
+     "offline_stiff": 0.836,
+     "offline_loose": 0.838,
+     "points_behind": 27.3
+    },
+    "by_theka": {
+     "SK_teentaal": 0.981,
+     "SK_teentaal_drut": 0.997,
+     "SK_teentaal_mahadrut": 0.56,
+     "SK_teentaal_punjabi": 0.168,
+     "SK_teentaal_vilambit": 0.19,
+     "SK_dadra": 0.939,
+     "SK_roopak": 0.939,
+     "SK_ektaal": 0.175,
+     "SK_ektaal_drut": 0.81,
+     "SK_ektaal_vilambit": 0.186,
+     "SK_jhoomra": 0.265
+    }
+   },
+   "passed": {
+    "marked": false,
+    "heard": false
+   }
+  }
+ }
+}

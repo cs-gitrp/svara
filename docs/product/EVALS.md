@@ -3,7 +3,8 @@
 **Status:** pass bars pre-registered 24 Dec 2026, before any result exists. · Companion: [TRD](TRD.md) §7 (models),
 [DATA](DATA.md) (datasets and licences)
 
-**Every number below is a target, not a result.** Results go into `backend/ml/results/*.json` and the FINDINGS ledger
+**Every number below is a target, not a result.** The first results, of 29 December 2026, are in [results/](../../results/README.md): five bars of the
+follower, two of the voice missed. Results go into `results/*.json` and the FINDINGS ledger
 (`backend/ml/FINDINGS.md`, CardioSense's format) when the scripts produce them. A missed bar is a finding: we fix the feature,
 we don't move the bar. Any change to a bar is a dated deviation note with the reason, written *before* the next run.
 

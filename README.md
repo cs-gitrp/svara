@@ -10,7 +10,11 @@ the raga, saying "can't tell yet" until it is sure. Hum any tune and it becomes 
 instrument and scored as you play along, or gets words that fit it. Everything works from one thing, **the phrase**: pick one up
 anywhere and carry it anywhere. All of it is available to Claude, ChatGPT and your DAW through an MCP server.
 
-Status, 26 Dec 2026: **planned in full, building.** Nothing here is usable yet. Owner: Chandan Singh. Built with Claude, one phase at a time.
+Status, 29 Dec 2026: **planned in full, building.** Nothing here is usable yet. Owner: Chandan Singh. Built with Claude, one phase at a time.
+
+**Measured so far** (bars set first, misses included: [results](results/README.md)): the ear finds 94% of a real tabla's strokes to within 25 ms, and
+singing is heard over our own drone. The tabla follows players made by rule and **does not yet follow real people well enough**: that is
+what is being worked on. What is written above is where this is going, not what it does today.
 
 ## The 60-second demo
 
