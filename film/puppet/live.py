@@ -59,8 +59,8 @@ OWN = scene.WOOL | {"clip": scene.WOOL["pale"]}  # in the film the room is teal 
 RAISED = ("note2", "note3", "note4", "note5", "note6", "note7", "hello", "up", "ear", "think")  # arms beside her face: her hair keeps the light off them, and is not there
 
 
-def owner(name: str) -> str:
-    """Which piece of her something belongs to."""
+def owner(name: str, yaw: float) -> str:
+    """Which piece of her something belongs to, when her head is turned by `yaw`."""
     if m := re.fullmatch(r"(arm|palm|finger|thumb|sleeve|cuff)(-1|1).*", name):
         return ("sleeve" if m[1] in ("sleeve", "cuff") else "arm") + (" left" if m[2] == "-1" else " right")
     if re.fullmatch(r"frock|hem|collar|button.*", name):
@@ -68,23 +68,23 @@ def owner(name: str) -> str:
     if m := re.fullmatch(r"lock(\d+)", name):  # what hangs at her back lies behind the frock
         k = int(m[1])
         round_ = (k + 0.5) / 46 if k < 46 else (k - 45) / 40  # scene.girl lays 46 locks from the back round to the back, and 40 over them
-        return "back" if abs(round_ - 0.5) > 0.29 else "head"
-    if name == "cap":
-        return "back"
+        away = abs((round_ - 0.5 + yaw / (2 * np.pi) + 0.5) % 1 - 0.5)  # from us, in turns
+        return "back" if away > 0.29 else "head"
     return "neck" if name == "neck" else "none" if re.match(r"leg|boot|sock", name) else "head"
 
 
 class Pieces(scene.Set):
     """A set that knows whose every object is, and settles each object's wool alike in every picture, so that faces can be swapped."""
 
-    def __init__(self) -> None:
+    def __init__(self, yaw: float) -> None:
         super().__init__(np.random.default_rng(0), True)
+        self.yaw = yaw
         self.wake = 1.0
         self.whose: dict[str, list[bpy.types.Object]] = {}
         self.coats: dict[str, dict[str, list[tuple[np.ndarray, np.ndarray, float]]]] = {}
 
     def put(self, name: str, shape: kit.Shape, mat: str | bpy.types.Material, hairs: int = 0, long: float = 0.035, smooth: bool = True) -> bpy.types.Object:
-        who = owner(name)
+        who = owner(name, self.yaw)
         self.gen, self.coat = np.random.default_rng(crc32(name.encode())), self.coats.setdefault(who, {})
         ob = super().put(name, shape, mat, hairs, long, smooth)
         self.whose.setdefault(who, []).append(ob)
@@ -130,7 +130,7 @@ def pictures() -> dict[str, Picture]:
                 out[f"eyes-{i}{k}-{name}"] = (p | face, "head", (), (), patch(p, (-0.78, 0.78), (-0.24, 0.62)), False)
             for name, face in MOUTHS.items():
                 out[f"mouth-{i}{k}-{name}"] = (p | face, "head", (), (), patch(p, (-0.42, 0.42), (-0.86, -0.27)), False)
-    out["neck"] = (REST, "neck", (), bare, [-0.3, -0.2, 0.3, 0.7], False)
+    out["neck"] = (REST, "neck", (), (*bare, "head", "back"), [-0.3, -0.2, 0.3, 0.7], False)
     out["frock"] = (REST, "frock", ("neck",), bare, [-0.8, -1.1, 0.8, 0.5], True)
     for side, arms in (("left", LEFT_ARM), ("right", RIGHT_ARM)):
         box = [LEFT, -0.75, 0.35, 1.35] if side == "left" else [-0.35, -0.75, RIGHT, 1.35]
@@ -182,7 +182,7 @@ def main() -> None:
         scene.WOOL.update(OWN)
         if worn:
             scene.WOOL.update({k: (v, v) for k, v in WORN.items()})
-        on = Pieces()
+        on = Pieces(pose["turn"] * 0.95)
         if worn:
             on.plain("button", "#e70000", 0.25, coat=0.5)
         scene.girl(on, pose)
