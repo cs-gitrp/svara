@@ -1,0 +1,40 @@
+{
+ "date": "2026-12-29",
+ "what": "following: taps",
+ "bar_file": "evals/bars/2026-12-26-following.json",
+ "engine_sha256": "9b49aae5832b22a9567f547a9f57821bc8c050a7afaca974dec7d1ef9c6e1395",
+ "trials": 4690,
+ "left_out": 1208,
+ "people": 31,
+ "rows": {
+  "F6": {
+   "median_error_ms": {
+    "ours": 26.2,
+    "last_gap": 22.8,
+    "mean_of_four": 19.3,
+    "fixed": 41.5
+   },
+   "ours_minus_other_ms_interval": {
+    "last_gap": [
+     1.57,
+     5.24
+    ],
+    "mean_of_four": [
+     5.72,
+     8.02
+    ],
+    "fixed": [
+     -17.96,
+     -13.31
+    ]
+   },
+   "passed": false
+  },
+  "F7": {
+   "median_matras_late": 3.0,
+   "p90": 6.0,
+   "share_within_2": 0.465,
+   "passed": false
+  }
+ }
+}

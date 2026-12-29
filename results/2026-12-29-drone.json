@@ -1,0 +1,96 @@
+{
+ "bars": "evals/bars/2026-12-26-drone.json",
+ "engine": "9b49aae5832b22a9567f547a9f57821bc8c050a7afaca974dec7d1ef9c6e1395",
+ "clips": "11 to 40",
+ "echo": "made up",
+ "no_drone": {
+  "RPA": 96.54,
+  "RPA_25_cents": 95.01,
+  "false_voice": 19.04,
+  "notes_nobody_sang": 2,
+  "worst_clip": 34,
+  "worst_clip_RPA": 69.3
+ },
+ "headphones": {
+  "RPA": 96.55,
+  "RPA_25_cents": 95.0,
+  "false_voice": 19.03,
+  "notes_nobody_sang": 4,
+  "worst_clip": 34,
+  "worst_clip_RPA": 71.4
+ },
+ "minus_14": {
+  "RPA": 95.72,
+  "RPA_25_cents": 94.17,
+  "false_voice": 14.43,
+  "notes_nobody_sang": 3,
+  "worst_clip": 34,
+  "worst_clip_RPA": 72.2
+ },
+ "minus_8": {
+  "RPA": 94.6,
+  "RPA_25_cents": 92.95,
+  "false_voice": 13.26,
+  "notes_nobody_sang": 1,
+  "worst_clip": 34,
+  "worst_clip_RPA": 73.2
+ },
+ "minus_14_without_the_remover": {
+  "RPA": 82.1,
+  "RPA_25_cents": 79.66,
+  "false_voice": 44.8,
+  "notes_nobody_sang": 107,
+  "worst_clip": 15,
+  "worst_clip_RPA": 52.1
+ },
+ "minus_8_without_the_remover": {
+  "RPA": 57.69,
+  "RPA_25_cents": 53.75,
+  "false_voice": 58.83,
+  "notes_nobody_sang": 113,
+  "worst_clip": 37,
+  "worst_clip_RPA": 25.7
+ },
+ "made_up_singers": {
+  "registered": false,
+  "headphones": {
+   "on_the_strings_notes": 88,
+   "on_the_strings_middle_cents": 0.5,
+   "on_the_strings_over_12_cents": 0,
+   "beside_them_notes": 56,
+   "beside_them_middle_cents": 1.0,
+   "beside_them_over_12_cents": 0
+  },
+  "minus_14": {
+   "on_the_strings_notes": 88,
+   "on_the_strings_middle_cents": 0.6,
+   "on_the_strings_over_12_cents": 0,
+   "beside_them_notes": 56,
+   "beside_them_middle_cents": 0.9,
+   "beside_them_over_12_cents": 0
+  },
+  "minus_8": {
+   "on_the_strings_notes": 88,
+   "on_the_strings_middle_cents": 0.6,
+   "on_the_strings_over_12_cents": 5,
+   "beside_them_notes": 56,
+   "beside_them_middle_cents": 1.0,
+   "beside_them_over_12_cents": 0
+  },
+  "minus_8_without_the_remover": {
+   "on_the_strings_notes": 88,
+   "on_the_strings_middle_cents": 604.5,
+   "on_the_strings_over_12_cents": 46,
+   "beside_them_notes": 56,
+   "beside_them_middle_cents": 12.4,
+   "beside_them_over_12_cents": 30
+  }
+ },
+ "passed": {
+  "D1": true,
+  "D2": true,
+  "D3": true,
+  "D4": true,
+  "D5": true
+ }
+}
