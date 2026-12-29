@@ -1,6 +1,8 @@
 """Puts the pieces of the girl on a few sheets the page can load, and writes down where each is.
 
-    python film/puppet/pack_live.py film/out/live frontend/web/public/room frontend/web/src/room/girl.json [--dense 200]
+    python film/puppet/pack_live.py film/out/live frontend/web/public/room/girl/large --dense 260     # two dots to a pixel
+    python film/puppet/pack_live.py film/out/live frontend/web/public/room/girl/medium --dense 200
+    python film/puppet/pack_live.py film/out/live frontend/web/public/room/girl/small --dense 120     # phones
 
 The light is multiplied by the shape in linear light (as in pack.py). The faces that are laid over a head fade out at their edges:
 the skin around them is the same skin, so nobody finds the seam. Every piece is cut to what there is of it.
@@ -58,7 +60,6 @@ def main() -> None:
     a = argparse.ArgumentParser()
     a.add_argument("source", type=Path)
     a.add_argument("to", type=Path)
-    a.add_argument("map", type=Path)
     a.add_argument("--dense", type=int, default=200)
     a.add_argument("--quality", type=int, default=82)
     o = a.parse_args()
@@ -85,7 +86,7 @@ def main() -> None:
         Image.fromarray((np.clip(out, 0, 1) * 255 + 0.5).astype(np.uint8)).save(o.to / f"girl-{i}.webp", quality=o.quality, method=6, exact=True)
     middles = {f.stem[5:]: json.loads(f.read_text(encoding="utf-8"))["middle"][::2] for f in sorted(o.source.glob("head-*.json"))}
     about = {"dense": o.dense, "sheets": len(sheets), "middles": middles, "places": dict(sorted(places.items()))}
-    o.map.write_text(json.dumps(about, separators=(",", ":")) + "\n", encoding="utf-8", newline="\n")
+    (o.to / "girl.json").write_text(json.dumps(about, separators=(",", ":")) + "\n", encoding="utf-8", newline="\n")
     print(len(pieces), "pieces on", len(sheets), "sheets,", sum(f.stat().st_size for f in o.to.glob("girl-*.webp")) // 1000, "kB")
 
 
