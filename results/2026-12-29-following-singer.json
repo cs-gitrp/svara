@@ -1,0 +1,63 @@
+{
+ "date": "2026-12-29",
+ "what": "following: singer",
+ "bar_file": "evals/bars/2026-12-26-following.json",
+ "engine_sha256": "9b49aae5832b22a9567f547a9f57821bc8c050a7afaca974dec7d1ef9c6e1395",
+ "recordings": 28,
+ "singers": 6,
+ "sams": 1164,
+ "rows": {
+  "F9": {
+   "ours": {
+    "median_ms": 157.6,
+    "p95_ms": 358.9,
+    "within_60_ms": 0.186
+   },
+   "same_as_the_last_cycle": {
+    "median_ms": 111.1,
+    "p95_ms": 402.4,
+    "within_60_ms": 0.277
+   },
+   "told_every_count_before_sam": {
+    "median_ms": 26.8,
+    "p95_ms": 103.3,
+    "within_60_ms": 0.829
+   },
+   "share_of_sams_on_another_count": 0.821,
+   "notes_a_count": 0.07,
+   "by_singer": {
+    "badrinarayanan": {
+     "median_ms": 197.6,
+     "p95_ms": 390.6,
+     "within_60_ms": 0.203
+    },
+    "dharini": {
+     "median_ms": 84.3,
+     "p95_ms": 160.9,
+     "within_60_ms": 0.341
+    },
+    "prasanna": {
+     "median_ms": 177.8,
+     "p95_ms": 317.6,
+     "within_60_ms": 0.136
+    },
+    "ramakrishnamurthy": {
+     "median_ms": 144.4,
+     "p95_ms": 317.5,
+     "within_60_ms": 0.196
+    },
+    "sreevidya": {
+     "median_ms": 179.4,
+     "p95_ms": 335.3,
+     "within_60_ms": 0.149
+    },
+    "vignesh": {
+     "median_ms": 195.4,
+     "p95_ms": 419.7,
+     "within_60_ms": 0.153
+    }
+   },
+   "passed": false
+  }
+ }
+}

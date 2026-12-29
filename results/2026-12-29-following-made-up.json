@@ -1,0 +1,95 @@
+{
+ "date": "2026-12-29",
+ "what": "following: made-up",
+ "bar_file": "evals/bars/2026-12-26-following.json",
+ "engine_sha256": "9b49aae5832b22a9567f547a9f57821bc8c050a7afaca974dec7d1ef9c6e1395",
+ "players": 200,
+ "first_seed": 1000000,
+ "rows": {
+  "F1": {
+   "median_tempo_error": 0.0162,
+   "interval": [
+    0.0154,
+    0.0171
+   ],
+   "passed": true,
+   "median_place_ms": 19.8,
+   "p95_place_ms": 58.8
+  },
+  "F2": {
+   "matras": 2,
+   "share_done_by_matra": [
+    0.04,
+    0.4,
+    1.13,
+    1.1,
+    1.01,
+    1.04,
+    0.99,
+    1.02,
+    1.0,
+    1.0
+   ],
+   "passed": true
+  },
+  "F3": {
+   "held": 0.925,
+   "passed": false,
+   "median_change": -0.0005,
+   "p5_to_p95": [
+    -0.057,
+    0.022
+   ]
+  },
+  "F4": {
+   "wrong_count": 0.0044,
+   "interval": [
+    0.0,
+    0.0128
+   ],
+   "passed": true
+  },
+  "F5-60": {
+   "place": {
+    "median_ms": 21.9,
+    "p95_ms": 67.6
+   },
+   "still": {
+    "median_ms": 42.8,
+    "p95_ms": 262.1
+   },
+   "best": {
+    "median_ms": 14.1,
+    "p95_ms": 46.0
+   }
+  },
+  "F5-100": {
+   "place": {
+    "median_ms": 15.8,
+    "p95_ms": 48.3
+   },
+   "still": {
+    "median_ms": 32.0,
+    "p95_ms": 218.7
+   },
+   "best": {
+    "median_ms": 8.9,
+    "p95_ms": 29.0
+   }
+  },
+  "F5-160": {
+   "place": {
+    "median_ms": 12.5,
+    "p95_ms": 38.7
+   },
+   "still": {
+    "median_ms": 18.5,
+    "p95_ms": 116.5
+   },
+   "best": {
+    "median_ms": 6.1,
+    "p95_ms": 19.7
+   }
+  }
+ }
+}

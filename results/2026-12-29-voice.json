@@ -1,0 +1,34 @@
+{
+ "bars": "evals/bars/2026-12-26-voice.json",
+ "engine": "9b49aae5832b22a9567f547a9f57821bc8c050a7afaca974dec7d1ef9c6e1395",
+ "clips": "11 to 40",
+ "ours": {
+  "RPA": 95.79,
+  "RCA": 97.31,
+  "RPA_25_cents": 92.88,
+  "OA": 92.07,
+  "missed": 2.09,
+  "invented": 15.13,
+  "mean_cents_off": 6.0,
+  "worst_clip": 34,
+  "worst_clip_RPA": 67.1,
+  "moments": 102592
+ },
+ "pyin": {
+  "RPA": 98.01,
+  "RCA": 98.22,
+  "RPA_25_cents": 94.17,
+  "OA": 86.89,
+  "missed": 0.58,
+  "invented": 34.59,
+  "mean_cents_off": 6.7,
+  "worst_clip": 34,
+  "worst_clip_RPA": 91.0,
+  "moments": 102592
+ },
+ "passed": {
+  "V1": false,
+  "V2": true,
+  "V3": false
+ }
+}

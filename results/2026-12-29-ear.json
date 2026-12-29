@@ -1,0 +1,28 @@
+{
+ "date": "2026-12-29",
+ "what": "ear",
+ "bar_file": "evals/bars/2026-12-26-evals.json",
+ "row": "4.9/1",
+ "engine_sha256": "9b49aae5832b22a9567f547a9f57821bc8c050a7afaca974dec7d1ef9c6e1395",
+ "data": "IIT Bombay 4-way tabla stroke transcription, the test half",
+ "within_ms": 25,
+ "ear": {
+  "f": 0.9417,
+  "precision": 0.9826,
+  "recall": 0.904,
+  "late_ms": -0.2,
+  "spread_ms": 4.1,
+  "strokes": 2313
+ },
+ "flux": {
+  "f": 0.8902,
+  "precision": 0.9889,
+  "recall": 0.8093,
+  "late_ms": 0.0,
+  "spread_ms": 3.7,
+  "strokes": 2313
+ },
+ "false_strokes_a_minute_in_noise_and_tanpura": 9.5,
+ "points_over_the_baseline": 5.15,
+ "passed": true
+}
