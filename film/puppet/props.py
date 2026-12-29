@@ -122,7 +122,8 @@ def lacquer() -> None:
     put(kit.ball(V([0, 0, 0]), 1.0, None, 120, 180), A, felt=False)
 
 
-WOOLLEN = {"drums": 2.35, "tanpura": 2.75, "record": 2.35, "cassette": 2.35, "bells": 2.35, "strip": 2.62, "bead": 2.2}
+WOOLLEN = {"drums": 2.35, "tanpura": 2.75, "record": 2.35, "cassette": 2.35, "bells": 2.35, "strip": 2.62, "bead": 2.2, "dayan": 2.5, "bayan": 2.5, "close": 4.7}
+TWICE = ("close",)  # as high as two pictures
 PROPS = {name: (partial(getattr(things, name), put), wide) for name, wide in WOOLLEN.items()} | {"stand": (stand, 2.35), "lacquer": (lacquer, 2.0)}
 
 
@@ -154,6 +155,7 @@ def main() -> None:
         cy.max_bounces, cy.diffuse_bounces = 6, 4
         scene.render.film_transparent = True
         scene.render.resolution_x, scene.render.resolution_y = (int(v) for v in o.size.split("x"))
+        scene.render.resolution_y *= 1 + (name in TWICE)
         scene.view_settings.view_transform = "Standard"
         scene.render.image_settings.file_format, scene.render.image_settings.color_mode = "PNG", "RGBA"
         scene.render.filepath = str(out / f"{name}.png")

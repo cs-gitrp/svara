@@ -167,3 +167,76 @@ def strip(put: Put) -> None:
 def bead(put: Put) -> None:
     put(kit.ball(V([0, 0, 0]), 0.86, None, 60, 90), A, 60000, 0.050)
     put(ring(0.90, 0.0, 0.042, kit.turn(0.10, 0.35, 0), V([0, 0, 0])), B, 5000, 0.024)
+
+
+def head(put: Put, body: list[tuple[float, float]], black: tuple[float, float, float], straps: int, pegs: bool) -> None:
+    """A drum looked at from above: its skin, the braid that holds it, and the straps that run down its sides. `black` is x, y, radius."""
+    up = kit.turn(math.pi / 2, 0, 0)
+    here = V([0.0, 0, 0])
+
+    def across(line: list[tuple[float, float, float]] | np.ndarray, n: int = 14) -> np.ndarray:
+        return kit.smooth_line(V(line), n) @ up.T
+
+    put(lathe(body, up, here, 160), A, 60000, 0.050)
+    for k in range(straps):
+        a = (k + 0.5) * 2 * math.pi / straps
+        line = []
+        for r, z in ((0.86, 0.02), (0.95, -0.03), (1.035, -0.22), (1.03, -0.50)):
+            line.append((r * math.cos(a), r * math.sin(a), z))
+        put(kit.tube(across(line), 0.034, 10, 0.55), PALE, 700, 0.014)
+        if pegs and k % 2 == 0:
+            b = a + math.pi / straps
+            ends = [(1.045 * math.cos(b + s * 0.13), 1.045 * math.sin(b + s * 0.13), -0.20) for s in (-1, 0, 1)]
+            put(kit.tube(across(ends, 10), 0.060, 14), B, 900, 0.018)
+    # two strands wound round each other
+    a = np.linspace(0, 2 * np.pi, 640)
+    for side in (0, math.pi):
+        turn = 26 * a + side
+        r = 0.855 + 0.040 * np.cos(turn)
+        braid = np.stack([r * np.cos(a), r * np.sin(a), 0.030 + 0.040 * np.sin(turn)], axis=-1)
+        put(kit.tube(braid @ up.T, 0.046, 12, caps=False), B, 9000, 0.018)
+    put(lathe([(0.001, 0.000), (0.40, 0.000), (0.62, 0.000), (0.80, -0.010), (0.83, -0.06)], up, here, 160), PALE, 26000, 0.016)
+    put(lathe([(0.615, 0.000), (0.625, 0.026), (0.70, 0.030), (0.79, 0.018), (0.81, -0.02)], up, here, 160), PALE, 14000, 0.018)
+    put(ring(0.612, 0.012, 0.011, up, here), B, 700, 0.008)
+    x, y, r = black
+    put(lathe([(0.001, 0.040), (r * 0.80, 0.036), (r * 0.96, 0.022), (r, 0.0)], up, V([x, 0, y]), 120, 24), DARK, 9000, 0.012)
+
+
+def dayan(put: Put) -> None:
+    head(put, [(0.02, -1.30), (0.90, -1.25), (1.02, -0.80), (1.01, -0.40), (0.93, -0.08), (0.84, 0.0)], (0, 0, 0.335), 16, True)
+
+
+def bayan(put: Put) -> None:
+    head(put, [(0.02, -0.95), (0.62, -0.90), (0.94, -0.62), (1.03, -0.30), (0.95, -0.05), (0.84, 0.0)], (0.06, 0.15, 0.285), 18, False)
+
+
+def close(put: Put) -> None:
+    """The tanpura from very near, twice as high as it is wide: its gourd, the bridge the strings run over, and the start of its neck."""
+    up = kit.turn(0, 0, 0)
+    here = V([0, 0, -1.175])
+    body = [(0.02, -1.0), (0.42, -0.95), (0.84, -0.62), (1.0, -0.10), (0.94, 0.34), (0.68, 0.74), (0.40, 1.02), (0.28, 1.28), (0.25, 1.55)]
+    put(lathe(body, up, here, 160, 90), A, 120000, 0.040)
+    put(kit.tube(V([(0, 0, z) for z in np.linspace(0.2, 2.6, 60)]), 0.25, 40), A, 30000, 0.030)
+    # the face: a shield of felt laid on the gourd's front, higher than it is wide
+    a = np.linspace(0, 2 * np.pi, 220, endpoint=False)
+    edge = np.stack([0.80 * np.sin(a) * (1 - 0.20 * np.maximum(0, np.cos(a)) ** 2), 0.80 * np.cos(a) + 0.10 * np.maximum(0, np.cos(a)) ** 3], axis=-1)
+    rows = [np.stack([k * edge[:, 0], np.full(220, y), k * edge[:, 1]], axis=-1) for k, y in ((0.01, -1.05), (0.5, -1.045), (0.85, -1.02), (0.96, -0.985), (1.0, -0.90), (0.98, -0.70))]
+    put((np.concatenate(rows) + here, kit.grid(len(rows), 220)[:, ::-1]), B, 60000, 0.026)
+    rim = np.concatenate([edge, edge[:1]])
+    for side in (0, math.pi):
+        turn = np.linspace(0, 30 * 2 * np.pi, 221) + side
+        r = 1.035 + 0.032 * np.cos(turn)[:, None]
+        put(kit.tube(np.stack([rim[:, 0] * r[:, 0], -0.93 - 0.032 * np.sin(turn), rim[:, 1] * r[:, 0]], axis=-1) + here, 0.040, 12, caps=False), PALE, 5000, 0.014)
+    # seven leaves round the foot of the face, as a tanpura has them
+    for k in range(7):
+        b = math.radians(180 + (k - 3) * 21)
+        c = V([0.62 * math.sin(b), -1.035, 0.62 * math.cos(b)]) + here
+        put(kit.ball(c, V([0.055, 0.020, 0.115]), kit.turn(0, b, 0), 14, 22), A, 900, 0.014)
+    # the bridge, and the strings that come down to it
+    put(kit.ball(V([0, -1.10, -0.06]) + here, V([0.30, 0.09, 0.055]), None, 24, 40), PALE, 2600, 0.012)
+    for x in (-0.22, 0.22):
+        put(kit.ball(V([x, -1.09, -0.13]) + here, V([0.06, 0.07, 0.07]), None, 14, 20), PALE, 500, 0.012)
+    for k in range(4):
+        x = (k - 1.5) * 0.095
+        put(kit.tube(V([(x, -1.205, -1.235), (x * 0.95, -1.09, -0.2), (x * 0.86, -0.40, 0.9), (x * 0.80, -0.32, 2.6)]), 0.012, 8), PALE, felt=False)
+    put(ring(0.30, 1.18, 0.045, up, here), B, 2400, 0.018)

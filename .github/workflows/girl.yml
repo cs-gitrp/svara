@@ -1,0 +1,33 @@
+# Draws the pieces of the girl who lives in the page's room, many machines at once. Only on branches called room/*, and only here.
+name: girl
+on:
+  push:
+    branches: ["room/**"]
+    paths: ["film/**", ".github/workflows/girl.yml"]
+permissions:
+  contents: read
+concurrency:
+  group: girl-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  draw:
+    if: github.repository == 'cs-gitrp/svara'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: ~/blender
+          key: blender-5.2.6
+      - name: Draw every twentieth picture, starting with this one's
+        run: bash film/draw.sh puppet live ${{ matrix.part }}:10 32 --dense 200 --only '(head-(31|01|60|52)|eyes-31-.*|mouth-31-.*|eyes-01-shut|neck|frock|(arm|sleeve)-(left|right)-(rest|clap|near|apart|out|hello|up|think|ear|note0|note3|note6))'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: girl-${{ matrix.part }}
+          path: film/out/live
+          retention-days: 5
