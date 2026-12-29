@@ -380,7 +380,7 @@ def girl(on: Set, p: dict[str, float]) -> None:
 
     # arms
     chest_ = spine[-4]
-    for side, (hx, hy, spread) in {1: (p["hand_x"], p["hand_y"], p["hand"]), -1: (p["other_x"], p["other_y"], max(0.25, min(1.0, p["other_y"] + 0.3)))}.items():
+    for side, (hx, hy, spread) in {1: (p["hand_x"], p["hand_y"], p["hand"]), -1: (p["other_x"], p["other_y"], p.get("other", max(0.25, min(1.0, p["other_y"] + 0.3))))}.items():
         shoulder = chest_ + V([side * 0.205, -0.03, -0.035 + 0.075 * shrug])
         front = -0.36 if abs(hx) < 0.6 else -0.20
         hand = shoulder + V([side * (0.12 if side == 1 else 0.06) + hx * 0.92, front - 0.05 * spread, hy * 0.68 + tremble * (1.5 if side == 1 else 0.6)])
@@ -406,6 +406,8 @@ def girl(on: Set, p: dict[str, float]) -> None:
         way /= np.linalg.norm(way)
         across = np.cross(way, V([0, -1.0, 0]))
         across /= np.linalg.norm(across) + 1e-9
+        roll = p.get("roll" if side == 1 else "other_roll", 0.0)  # the film leaves her palms to us; clapping, they face each other
+        across = across * math.cos(roll) + np.cross(way, across) * math.sin(roll)
         palm_n = np.cross(across, way)
         palm = hand + way * 0.050
         rot = np.stack([across, palm_n, way], axis=1)
@@ -730,4 +732,5 @@ def build(t: float, fuzz: bool) -> None:
     camera(t)
 
 
-run(build, FPS, "Khronos PBR Neutral", "None")
+if __name__ == "__main__":
+    run(build, FPS, "Khronos PBR Neutral", "None")
