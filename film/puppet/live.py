@@ -52,7 +52,7 @@ LEFT_ARM = {  # her right one, on our left
 RIGHT_ARM = {
     "rest": {}, "apart": {"hand_x": 0.03, "hand_y": -0.10, "hand": 1.0, "roll": 1.15}, "near": {"hand_x": -0.19, "hand_y": -0.12, "hand": 1.0, "roll": 1.15},
     "clap": {"hand_x": -0.315, "hand_y": -0.14, "hand": 1.0, "roll": 1.15}, "up": {"hand_x": 0.40, "hand_y": 1.02, "hand": 1.0}, "think": {"hand_x": -0.15, "hand_y": 0.12, "hand": 0.1},
-    "ear": {"hand_x": 0.34, "hand_y": 0.72, "hand": 0.35},
+    "out": {"hand_x": 0.50, "hand_y": 0.02, "hand": 0.9}, "ear": {"hand_x": 0.34, "hand_y": 0.72, "hand": 0.35},
 }  # fmt: skip
 WORN = {"frock": "#00e700", "trim": "#e70000", "skin": "#8c8c8c", "hair": "#262626", "hair2": "#303030", "blush": "#8c8c8c"}  # as light: 0.8 of green is the second wool, of red the first
 OWN = scene.WOOL | {"clip": scene.WOOL["pale"]}  # in the film the room is teal and so is her clip; here the room can be any colour
@@ -69,6 +69,8 @@ def owner(name: str) -> str:
         k = int(m[1])
         round_ = (k + 0.5) / 46 if k < 46 else (k - 45) / 40  # scene.girl lays 46 locks from the back round to the back, and 40 over them
         return "back" if abs(round_ - 0.5) > 0.29 else "head"
+    if name == "cap":
+        return "back"
     return "neck" if name == "neck" else "none" if re.match(r"leg|boot|sock", name) else "head"
 
 
@@ -123,13 +125,13 @@ def pictures() -> dict[str, Picture]:
         for k, pitch in enumerate(PITCHES):
             p = REST | {"turn": yaw / 0.95, "nod": pitch / 0.62}
             out[f"head-{i}{k}"] = (p, "head", (), (), [-1.05, -0.35, 1.05, 1.62], False)
-            out[f"back-{i}{k}"] = (p, "back", (), (), [-1.05, -0.45, 1.05, 1.2], False)
+            out[f"back-{i}{k}"] = (p, "back", (), (), [-1.05, -0.45, 1.05, 1.62], False)
             for name, face in EYES.items():
                 out[f"eyes-{i}{k}-{name}"] = (p | face, "head", (), (), patch(p, (-0.78, 0.78), (-0.24, 0.62)), False)
             for name, face in MOUTHS.items():
                 out[f"mouth-{i}{k}-{name}"] = (p | face, "head", (), (), patch(p, (-0.42, 0.42), (-0.86, -0.27)), False)
     out["neck"] = (REST, "neck", (), bare, [-0.3, -0.2, 0.3, 0.7], False)
-    out["frock"] = (REST, "frock", (), bare, [-0.8, -1.1, 0.8, 0.5], True)
+    out["frock"] = (REST, "frock", ("neck",), bare, [-0.8, -1.1, 0.8, 0.5], True)
     for side, arms in (("left", LEFT_ARM), ("right", RIGHT_ARM)):
         box = [LEFT, -0.75, 0.35, 1.35] if side == "left" else [-0.35, -0.75, RIGHT, 1.35]
         for name, pose in arms.items():
@@ -173,6 +175,7 @@ def main() -> None:
         x0, z0, x1, z1 = (round(np.clip((v - at) * o.dense, 0, most)) for v, at, most in zip(box, (LEFT, LOW, LEFT, LOW), (wide, high, wide, high), strict=True))
         r.border_min_x, r.border_max_x, r.border_min_y, r.border_max_y = x0 / wide, x1 / wide, z0 / high, z1 / high
         s.view_settings.view_transform = "Standard" if worn else "Khronos PBR Neutral"  # light has to stay as it is, her own colours look as in the film
+        s.view_settings.exposure = -0.45 if worn else 0.0  # the film's sun is brighter than the lamps over the props
         r.image_settings.file_format, r.image_settings.color_mode = "PNG", "RGBA"
         r.filepath = str(out / f"{name}.png")
 

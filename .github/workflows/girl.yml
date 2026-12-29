@@ -17,7 +17,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/cache@v4
@@ -25,7 +25,7 @@ jobs:
           path: ~/blender
           key: blender-5.2.6
       - name: Draw every twentieth picture, starting with this one's
-        run: bash film/draw.sh puppet live ${{ matrix.part }}:10 32 --dense 200 --only '((head|back)-(31|01|60|52)|eyes-31-.*|mouth-31-.*|eyes-01-shut|neck|frock|(arm|sleeve)-(left|right)-(rest|clap|near|apart|out|hello|up|think|ear|note0|note3|note6))'
+        run: bash film/draw.sh puppet live ${{ matrix.part }}:20 64
       - uses: actions/upload-artifact@v4
         with:
           name: girl-${{ matrix.part }}
