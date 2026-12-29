@@ -31,6 +31,23 @@ jobs:
       - run: uv sync --locked
       - run: bash tools/check.sh
 
+  engine:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup toolchain install stable --profile minimal -c clippy,rustfmt -t wasm32-unknown-unknown && rustup default stable
+      - uses: actions/cache@v4
+        with:
+          path: core/target
+          key: engine-${{ hashFiles('core/Cargo.lock', 'core/**/*.rs') }}
+          restore-keys: engine-
+      - run: bash core/check.sh
+      - uses: astral-sh/setup-uv@v6
+      - run: bash core/schema.sh --check # the phrase is the same in Rust, TypeScript and Python
+      - run: bash core/build.sh --check # the committed WASM belongs to these sources
+      - run: bash core/build.sh # and they still build
+
   no-downloaders:
     # the guard has to catch a planted one, not only find nothing
     runs-on: ubuntu-latest

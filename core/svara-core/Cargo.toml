@@ -1,0 +1,10 @@
+[package]
+name = "svara-core"
+description = "Svara's real-time engine: following, taal, and the voices that play."
+version.workspace = true
+edition.workspace = true
+license-file.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true

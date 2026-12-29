@@ -1,0 +1,49 @@
+# The registered measurements, once each, on recordings the engine's numbers were never set on.
+# Started by hand on the commit to be measured; the results are then committed as they came out, misses included.
+name: record
+on:
+  workflow_dispatch:
+    inputs:
+      date:
+        description: The day the results are filed under
+        required: true
+permissions:
+  contents: read
+jobs:
+  record:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { what: following-made-up, data: "", run: "svara_ml.following made-up" }
+          - { what: following-taps, data: taps, run: "svara_ml.following taps" }
+          - { what: following-tabla, data: iitb bols, run: "svara_ml.recorded tabla" }
+          - { what: following-singer, data: varnam, run: "svara_ml.recorded singer" }
+          - { what: ear, data: iitb, run: "svara_ml.hearing test" }
+          - { what: voice, data: vocadito, run: "svara_ml.singing record" }
+          - { what: drone, data: vocadito, run: "svara_ml.drone record" }
+    env:
+      PYTHONPATH: ml/src
+      DAY: ${{ inputs.date }}
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --locked && uv pip install "scipy==1.18.1" "soundfile==0.14.0" "librosa==1.0.1"
+      - if: matrix.data != ''
+        run: uv run --no-sync python -m svara_ml.fetch ${{ matrix.data }}
+      - if: matrix.what == 'drone' # it is also measured with the remover switched off, which only this build can
+        run: rustup toolchain install stable --profile minimal -t wasm32-unknown-unknown && rustup default stable && bash ../core/build.sh --tune
+      - run: |
+          sha256sum ../frontend/web/public/engine/svara.wasm
+          time uv run --no-sync python -m ${{ matrix.run }} "$DAY" | tee "../results/$DAY-${{ matrix.what }}.txt"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.what }}
+          path: results/${{ inputs.date }}-*
+          retention-days: 30

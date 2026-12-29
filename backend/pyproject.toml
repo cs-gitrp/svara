@@ -9,13 +9,14 @@ dependencies = []
 package = false
 
 [tool.uv.workspace]
-members = ["ml"]
+members = ["ml", "schema"]
 
 [tool.uv.sources]
 svara-ml = { workspace = true }
+svara-schema = { workspace = true }
 
 [dependency-groups]
-dev = ["mypy>=1.13", "pytest>=8.3", "ruff>=0.8", "svara-ml"]
+dev = ["mypy>=1.13", "pytest>=8.3", "ruff>=0.8", "svara-ml", "svara-schema"]
 
 [tool.ruff]
 line-length = 120
@@ -34,9 +35,13 @@ ignore = ["RUF001", "RUF002", "RUF003"]
 [tool.mypy]
 strict = true
 exclude = ["/tests/", "/kaggle/"]
-files = ["ml/src", "tools"]
+files = ["ml/src", "schema/src", "tools"]
+
+[[tool.mypy.overrides]]
+module = ["scipy.*", "soundfile.*", "librosa.*", "fontTools.*", "uharfbuzz.*"]
+ignore_missing_imports = true
 
 [tool.pytest.ini_options]
 addopts = "--import-mode=importlib"
 pythonpath = ["tools"]
-testpaths = ["tools/tests", "ml/tests"]
+testpaths = ["tools/tests", "ml/tests", "schema/tests"]
