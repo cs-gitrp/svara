@@ -24,6 +24,6 @@ fi
 sudo=$(command -v sudo || true)
 $sudo apt-get update -q >/dev/null 2>&1 || true
 $sudo apt-get install -y -q libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libsm6 libxkbcommon0 libegl1 >/dev/null 2>&1 || true
-"$home/$name/blender" -b --factory-startup "${draw[@]}" 2>&1 | grep -E "built in|drew|rror|Traceback|File \"" || true
+"$home/$name/blender" -b --factory-startup --python-exit-code 1 "${draw[@]}" 2>&1 | { grep -E "built in|drew|rror|Traceback|File \"" || true; }
 ls "$to" | wc -l
 test "$(ls "$to" | wc -l)" -gt 0

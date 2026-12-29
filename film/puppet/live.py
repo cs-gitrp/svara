@@ -173,7 +173,7 @@ def main() -> None:
         r.resolution_x, r.resolution_y, r.resolution_percentage = wide, high, 100
         # whole pixels, so that a face lies exactly on the head it belongs to
         x0, z0, x1, z1 = (round(np.clip((v - at) * o.dense, 0, most)) for v, at, most in zip(box, (LEFT, LOW, LEFT, LOW), (wide, high, wide, high), strict=True))
-        r.border_min_x, r.border_max_x, r.border_min_y, r.border_max_y = x0 / wide, x1 / wide, z0 / high, z1 / high
+        r.border_min_x, r.border_max_x, r.border_min_y, r.border_max_y = (x0 + 0.2) / wide, (x1 + 0.2) / wide, (z0 + 0.2) / high, (z1 + 0.2) / high  # it cuts what is left of a pixel
         s.view_settings.view_transform = "Standard" if worn else "Khronos PBR Neutral"  # light has to stay as it is, her own colours look as in the film
         s.view_settings.exposure = -0.45 if worn else 0.0  # the film's sun is brighter than the lamps over the props
         r.image_settings.file_format, r.image_settings.color_mode = "PNG", "RGBA"
