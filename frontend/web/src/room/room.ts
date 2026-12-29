@@ -4,12 +4,14 @@
  */
 
 import { Paint } from "../worlds/gl";
-import { clamp, type Dyes, ease, hang, type Hanging, type Point, TONE } from "./hanging";
+import { clamp, type Dyes, ease, hang, type Hanging, type Point, Spring, TONE } from "./hanging";
+import { type Doing, Girl } from "./girl";
 import { Gramophone, OPENING } from "./gramophone";
 import { HORN_FRAGMENT, HORN_VERTEX, shape } from "./horn";
 import { SHARED, THING_FRAGMENT, THING_VERTEX, WALL_FRAGMENT, WALL_VERTEX, WAVES, YARN_FRAGMENT, YARN_VERTEX } from "./paint";
 import type { Near, Piece } from "./near";
-import { type Plan, plan } from "./plan";
+import { type Lens, type Plan, plan } from "./plan";
+import { GIRL_FRAGMENT, GIRL_VERTEX, Puppet } from "./puppet";
 import { Rope } from "./rope";
 import { SA, SCALE, step, Strings, type Voice } from "./strings";
 import { PICTURES, WAYS } from "./things";
@@ -29,6 +31,7 @@ type Wide = number | ((i: number) => number);
 export class Room {
   readonly strings = new Strings();
   readonly gramophone = new Gramophone();
+  readonly girl: Girl;
   readonly rope = new Rope();
   /** Told where everything is, whenever the room gets another size, and how far the rope is pulled. */
   onplan: ((plan: Plan) => void) | null = null;
@@ -44,6 +47,11 @@ export class Room {
   private readonly horn: Paint;
   private readonly thing: Paint;
   private readonly yarn: Paint;
+  private readonly skin: Paint;
+  private readonly puppet: Puppet;
+  /** Without a box: how high the button is that she stands behind, or null for the lower edge of the screen. The page says so. */
+  ledge: number | null = null;
+  private readonly edge = new Spring(90, 14);
   private readonly sheets: { array: WebGLVertexArrayObject; buffer: WebGLBuffer }[] = [];
   private faces = 0;
   private readonly things = new Float32Array(12 * MANY);
@@ -77,6 +85,12 @@ export class Room {
   private singing: { at: number; long: number } | null = null;
   /** What has come close: the drums, or the tanpura. */
   private close: Near | null = null;
+  /** What the girl does while the horn doesn't sing. */
+  asks: Doing = "rests";
+  /** Where the ball is that runs along a tune while it is played. */
+  private ball: Point | null = null;
+  /** The notes she gives when somebody taps her: one after the other, up and down. */
+  private tapped = 0;
   /** For the checks: how long the last frames took, and how far apart they were. */
   readonly took = new Float32Array(240);
   readonly gaps = new Float32Array(240);
@@ -89,10 +103,12 @@ export class Room {
     this.horn = new Paint(canvas, HORN_VERTEX, SHARED + HORN_FRAGMENT);
     this.thing = new Paint(canvas, THING_VERTEX, SHARED + THING_FRAGMENT);
     this.yarn = new Paint(canvas, YARN_VERTEX, SHARED + YARN_FRAGMENT);
+    this.skin = new Paint(canvas, GIRL_VERTEX, SHARED + GIRL_FRAGMENT);
+    this.girl = new Girl(this.still);
     this.gl = this.wall.gl;
     this.theme = theme;
     this.colours = [list(tones(accent, theme))];
-    this.shapes();
+    this.puppet = new Puppet(this.skin, this.shapes());
     this.sized = new ResizeObserver(() => this.resize());
     this.sized.observe(canvas);
     this.resize();
@@ -101,7 +117,8 @@ export class Room {
     });
   }
 
-  private shapes(): void {
+  /** Makes all the shapes, and returns the plain sheet a picture lies on. */
+  private shapes(): WebGLVertexArrayObject {
     const { gl } = this;
     const array = (paint: Paint, data: Float32Array | number, parts: [name: string, size: number, each?: number][]) => {
       const vao = gl.createVertexArray();
@@ -136,7 +153,9 @@ export class Room {
     gl.enableVertexAttribArray(at);
     gl.vertexAttribPointer(at, 2, gl.FLOAT, false, 0, 0);
     array(this.yarn, this.ribbon.byteLength, [["at", 4], ["what", 4]]);
+    const sheet = array(this.skin, quad, [["at", 2]]);
     gl.bindVertexArray(null);
+    return sheet;
   }
 
   private async pictures(): Promise<void> {
@@ -230,6 +249,7 @@ export class Room {
 
   /** Pulls back from the horn, folds it into the mark, and opens the room out of it. */
   open(): void {
+    this.girl.hide();
     if (this.still) return this.skip();
     this.opened = performance.now() / 1000;
     this.sung = -1;
@@ -304,6 +324,10 @@ export class Room {
       for (const r of h.brush(from, to, speed, vx, this.size.unit, performance.now() / 1000)) this.sound(r.voice, r.step, r.force, r.x, true);
     }
     const { x, y, size } = this.gramophone.home(this.size);
+    if (this.girl.on(to, this.her)) {
+      if (this.girl.brush(from, to, speed, vx, this.her)) [7, 9].forEach((n, i) => this.strings.play("bell", step(n).ratio, 0.16, (to.x / this.size.wide) * 2 - 1, i * 0.07, true));
+      return;
+    }
     const d = Math.hypot(to.x - x, to.y - y) / size;
     const k = d < 1.02 && d > 0.25 ? this.gramophone.petal(to.x - x, to.y - y) : -1;
     if (k >= 0 && k !== this.over && speed > 40) {
@@ -311,6 +335,26 @@ export class Room {
       this.strings.play("pluck", SCALE[k], 0.35, 0, 0, true);
     }
     this.over = k;
+  }
+
+  /** Somebody tapped the picture. True when it was the girl: she hops, and sings the next note of the scale with the horn. */
+  poke(at: Point): boolean {
+    if (!this.inside || this.gramophone.goes > 0 || !this.girl.on(at, this.her)) return false;
+    const n = [0, 1, 2, 3, 4, 5, 4, 3, 2, 1][this.tapped++ % 10];
+    this.girl.stir();
+    this.girl.cheer(0.45);
+    this.sound("bell", n, 0.7, at.x);
+    return true;
+  }
+
+  private get her(): Lens {
+    const { girl, box } = this.size;
+    if (box) return this.gramophone.girl(performance.now() / 1000 - this.opened, this.size);
+    return { ...girl, y: this.edge.at };
+  }
+  /** The edge she stands behind where there is no box. Her hands lie on it. */
+  private get stands(): number {
+    return (this.ledge ?? this.size.high) - 0.09 * this.size.girl.size;
   }
 
   leave(): void {
@@ -383,6 +427,9 @@ export class Room {
       this.gramophone.move(dt, seen, this.size);
       this.voice?.move(dt);
       this.close?.move(dt);
+      this.girl.move(dt);
+      if (this.still) this.edge.at = this.stands;
+      else this.edge.move(dt, this.stands);
       this.follow(dt);
       left -= dt;
     }
@@ -392,12 +439,30 @@ export class Room {
       if (close.gone) this.near = null;
     }
     if (this.size.rope) this.onrope?.(rope.at);
+    this.mind(Math.min(0.05, this.gaps[this.frames % 240] / 1000));
     this.spare();
     if (!this.covered || this.frames < 3) this.draw(began / 1000);
     this.took[this.frames % 240] = performance.now() - began;
     this.frames += 1;
     if (this.frames === 1) this.onready?.();
   };
+
+  /** What goes on in the girl. */
+  private mind(dt: number): void {
+    const { girl, puppet, size: f } = this;
+    if (this.frames === 2) puppet.load(f.girl.size * this.dense).catch(() => {});
+    puppet.feed();
+    if (this.covered || !puppet.ready) return;
+    if (girl.away) this.edge.at = this.stands;
+    if (girl.away && performance.now() / 1000 - this.opened > OPENING.end - 0.5) girl.come();
+    const does = this.singing ? "sings" : this.asks;
+    if (does !== "rests" || girl.does !== "sleeps") girl.does = does;
+    if (does === "sings" && this.ball) girl.seen = this.ball;
+    const at = this.pointer;
+    const { home, goes } = { home: this.gramophone.home(f), goes: this.gramophone.goes };
+    const around = goes === 0 ? [...this.hanging.filter((h) => h.way && !h.hidden).map((h) => h.middle), { x: home.x, y: home.y }] : [];
+    girl.think(dt, this.her, 460 * f.unit, at && { at, since: (performance.now() - at.time) / 1000 }, around);
+  }
 
   /** What the horn looks at: the end of the line while it listens, else whatever moves. */
   private seen(): Point | null {
@@ -412,11 +477,14 @@ export class Room {
   private follow(dt: number): void {
     const s = this.singing;
     if (!s || !this.voice) return;
+    if (this.asks === "rests") this.girl.stir();
     const { yarn } = this.voice;
     const at = this.strings.heard - s.at + yarn.from;
     if (at > yarn.to + 0.2) this.singing = null;
     const note = yarn.held.find((h) => at >= h.from && at < h.to);
     if (note) this.gramophone.hold(petalOf(note.c - yarn.sa), 1, dt);
+    const moment = yarn.at(at);
+    this.girl.hear(moment?.c ?? null, moment?.loud ?? 0);
   }
 
   private opening(t: number): void {
@@ -484,7 +552,8 @@ export class Room {
       this.threads(now);
       close?.threads(f, from, this.strand);
       this.spin(share);
-      this.wool(now, t);
+      this.wool(now);
+      this.stand(t, share);
       close?.wool?.(f, from, this.lays);
       this.show(share, close?.beat ?? null);
       gl.disable(gl.BLEND);
@@ -592,7 +661,7 @@ export class Room {
     this.strand(line, 3.4, TONE.gold, 0, 1, this.rope.at);
   }
 
-  private wool(now: number, t: number): void {
+  private wool(now: number): void {
     const u = this.size.unit;
     const all = this.hanging.filter((h) => !h.hidden).flatMap((h) => {
       const line = h.beads.length ? h.thread(now) : [];
@@ -602,12 +671,37 @@ export class Room {
         { at: h.middle, half: h.half, turn: h.angle, picture: h.picture, dyes: h.dyes, squash, there: h.there },
       ];
     });
-    const box = this.gramophone.box(t, this.size);
-    const half = this.size.box?.half ?? 0;
-    if (box) this.piece({ x: box.x + 26 * u, y: box.y + 16 * u }, half, 0, STAND_PICTURE, [TONE.horn, TONE.gold], 0.6, { shade: 0.5 });
     for (const a of all) this.piece({ x: a.at.x + 20 * u, y: a.at.y + 28 * u }, a.half * 1.03, a.turn, a.picture, a.dyes, 0, { shade: 0.5, squash: a.squash, there: a.there });
     for (const a of all) this.piece(a.at, a.half, a.turn, a.picture, a.dyes, 0, { squash: a.squash, there: a.there });
+  }
+
+  /** The girl, the box she stands behind, and her hands on it. */
+  private stand(t: number, share: (paint: Paint) => void): void {
+    const { girl, puppet, size: f } = this;
+    const u = f.unit;
+    const box = this.gramophone.box(t, f);
+    const half = f.box?.half ?? 0;
+    if (box) this.piece({ x: box.x + 26 * u, y: box.y + 16 * u }, half, 0, STAND_PICTURE, [TONE.horn, TONE.gold], 0.6, { shade: 0.5 });
+    this.show(share);
+    const her = girl.away ? null : this.her;
+    if (her) {
+      share(this.skin);
+      // a button is not as high as she is: nothing of her is seen under it
+      const { gl } = this;
+      const cut = box === null && this.ledge !== null;
+      if (cut) {
+        gl.enable(gl.SCISSOR_TEST);
+        const up = Math.round((f.high - Math.max(this.ledge ?? 0, her.y) - 24) * this.dense);
+        gl.scissor(0, up, this.canvas.width, this.canvas.height);
+      }
+      puppet.behind(girl.look, her, u);
+      if (cut) gl.disable(gl.SCISSOR_TEST);
+    }
     if (box) this.piece(box, half, 0, STAND_PICTURE, [TONE.horn, TONE.gold]);
+    this.show(share);
+    if (!her) return;
+    share(this.skin);
+    puppet.before(girl.look, her, u);
   }
 
   /** The voice's line, over everything: its shadow, the wool, and the notes that were held as balls on it. */
@@ -653,6 +747,7 @@ export class Room {
     if (s) {
       const ball = strands.flat().find((p) => p.t >= at);
       if (ball) this.piece(ball, thick * 2.5, at * 6, 1, [TONE.pale, TONE.horn]);
+      this.ball = ball ?? null;
     }
     this.close?.over?.(this.size, lip, now, this.lays);
     this.show(share);
@@ -663,7 +758,8 @@ export class Room {
     cancelAnimationFrame(this.frameAsked);
     this.sized.disconnect();
     this.strings.end();
-    for (const p of [this.wall, this.horn, this.thing, this.yarn]) p.end();
+    this.puppet.end();
+    for (const p of [this.wall, this.horn, this.thing, this.yarn, this.skin]) p.end();
   }
 }
 

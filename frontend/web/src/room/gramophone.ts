@@ -1,6 +1,6 @@
 /** Where the horn is, which way it looks, how far it is folded and how its pipe bends: open it is a horn, folded it is the mark. */
 
-import { clamp, ease, mix, type Point } from "./hanging";
+import { clamp, ease, mix, type Point, Spring } from "./hanging";
 import { MARK } from "./horn";
 import type { Lens, Plan } from "./plan";
 import { STAND } from "./things";
@@ -38,6 +38,8 @@ export class Gramophone {
   private at: Lens | null = null;
   private going: Lens = { x: 0, y: 0, size: 0 };
   private room: Plan | null = null;
+  /** How far to the side of its place at home the box is. */
+  private readonly aside = new Spring(30, 10.5);
   private readonly look = { yaw: -0.3, pitch: 0.12, yawing: 0, pitching: 0 };
 
   /** A petal opens with its note. */
@@ -62,6 +64,8 @@ export class Gramophone {
       this.room = f;
       this.at = { ...f.horn[this.goes] };
       this.going = { x: 0, y: 0, size: 0 };
+      this.aside.at = f.box?.goes[this.goes] ?? 0;
+      this.aside.speed = 0;
     }
     return this.at;
   }
@@ -73,7 +77,12 @@ export class Gramophone {
 
   /** The middle of the box, if there is one. */
   box(t: number, f: Plan): Point | null {
-    return f.box && { x: f.box.x + this.home(f).x - f.horn[0].x, y: f.box.y + this.risen(t, f) };
+    return f.box && { x: f.box.x + this.aside.at, y: f.box.y + this.risen(t, f) };
+  }
+
+  /** Where the girl stands: wherever the box goes, she goes too. */
+  girl(t: number, f: Plan): Lens {
+    return { x: f.girl.x + this.aside.at, y: f.girl.y + this.risen(t, f), size: f.girl.size };
   }
 
   /** Where the pipe ends: on the box, or outside the room. */
@@ -92,10 +101,16 @@ export class Gramophone {
     }
     const here = this.home(f);
     const to = f.horn[this.goes];
-    if (this.still) Object.assign(here, to);
-    else for (const k of ["x", "y", "size"] as const) {
-      this.going[k] += (30 * (to[k] - here[k]) - 10.5 * this.going[k]) * dt;
-      here[k] += this.going[k] * dt;
+    const over = f.box?.goes[this.goes] ?? 0;
+    if (this.still) {
+      Object.assign(here, to);
+      this.aside.at = over;
+    } else {
+      this.aside.move(dt, over);
+      for (const k of ["x", "y", "size"] as const) {
+        this.going[k] += (30 * (to[k] - here[k]) - 10.5 * this.going[k]) * dt;
+        here[k] += this.going[k] * dt;
+      }
     }
     const { x, y } = here;
     const l = this.look;
@@ -148,7 +163,9 @@ export class Gramophone {
     const deepest = behind(mix(-0.95, -0.3, clamp(Math.hypot(yaw, pitch) / 0.62, 0, 1)));
     const seen = size / (1 - deepest[2] * depth);
     const mouth = { x: x + deepest[0] * seen, y: y - deepest[1] * seen };
-    const pipe = [behind(-1.1), behind(-2.05), [foot[0] + 0.16, foot[1] + 1.05, deep - 0.25], foot];
+    // it leaves the horn to the right, whichever way that looks: under it stands the girl
+    const back_ = behind(-2.05);
+    const pipe = [behind(-1.1), f.box ? [mix(Math.max(back_[0], 0.42), back_[0], flat), back_[1], back_[2]] : back_, [foot[0] + 0.16, foot[1] + 1.05, deep - 0.25], foot];
     return {
       x, y, size, depth, flat, fold, turn, mouth, foot: 0.75 * (1 - flat), dot: mix(0.075, MARK.dot, flat),
       neck: pipe.flatMap((p, i) => p.map((v, c) => mix(v, MARK.neck[i][c], flat))),

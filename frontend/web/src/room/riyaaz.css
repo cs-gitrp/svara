@@ -159,8 +159,11 @@
 .phone .riyaaz .main {
   flex: 1 0 100%;
 }
-.phone .buzz {
+:is(.phone, .low) .buzz {
   display: none;
+}
+.low .riyaaz h1 {
+  font-size: 36px;
 }
 .phone .balls small {
   right: calc(50% + 16px);

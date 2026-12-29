@@ -143,6 +143,7 @@
 }
 .ask p {
   margin: calc(14 * var(--u)) 0 calc(20 * var(--u));
+  text-wrap: pretty;
   font-size: max(16px, calc(21 * var(--u)));
   line-height: 1.35;
 }
@@ -405,12 +406,15 @@ nav span {
 }
 .tall .ask h1 {
   max-width: 5.6em;
+  font-size: calc(72 * var(--u));
 }
 .tall .ask p {
-  max-width: calc(300 * var(--u));
+  max-width: calc(262 * var(--u));
 }
+/* beside the girl, who has gone to the right with her box */
+.tall.hums .ask,
 .tall.hums .ask p {
-  max-width: none;
+  max-width: calc(470 * var(--u));
 }
 
 /* ---- a phone: the button is under the thumb, and what isn't needed every day is behind one ball of wool */
@@ -439,19 +443,25 @@ nav span {
   bottom: max(18px, env(safe-area-inset-bottom));
   max-width: none;
 }
+/* the words on the left, the girl on the right, and under both the button she stands behind */
 .phone .ask h1 {
-  font-size: min(14.8vw, 72px);
+  max-width: 62vw;
+  font-size: min(14.3vw, 72px);
 }
 .phone .ask p {
+  max-width: 59vw;
   margin: 8px 0 14px;
   font-size: 16px;
+}
+.phone.hums .side {
+  background: var(--glow);
 }
 .phone.home .ask p {
   position: absolute;
   clip-path: inset(50%);
 }
 .phone.home .ask h1 {
-  margin-bottom: 16px;
+  margin-bottom: 18px;
 }
 .phone .main {
   min-height: 58px;
@@ -516,14 +526,14 @@ nav span {
   bottom: -8px;
   font-size: 14px;
 }
-:is(.phone, .tall) > .mute {
+:is(.phone, .tall, .low) > .mute {
   left: auto;
   right: 66px;
   top: 10px;
   bottom: auto;
   font-size: 14px;
 }
-:is(.phone, .tall) > .colour {
+:is(.phone, .tall, .low) > .colour {
   position: absolute;
   z-index: 2;
   right: 10px;
@@ -535,7 +545,7 @@ nav span {
   border: 0;
   background: none;
 }
-:is(.phone, .tall) > .colour::before {
+:is(.phone, .tall, .low) > .colour::before {
   content: "";
   display: block;
   width: 26px;
@@ -545,10 +555,10 @@ nav span {
   box-shadow: 0 0 0 2px var(--ink);
   transition: transform 0.5s cubic-bezier(0.34, 1.7, 0.5, 1);
 }
-:is(.phone, .tall) > .colour[aria-expanded="true"]::before {
+:is(.phone, .tall, .low) > .colour[aria-expanded="true"]::before {
   transform: rotate(120deg) scale(1.1);
 }
-:is(.phone, .tall) > .beads {
+:is(.phone, .tall, .low) > .beads {
   z-index: 1;
   right: 10px;
   width: min(100vw - 20px, 380px);
@@ -562,14 +572,14 @@ nav span {
   background: var(--glow);
   box-shadow: 0 10px 24px color-mix(in srgb, var(--ink) 28%, transparent);
 }
-:is(.phone, .tall) > .beads:not(.open) {
+:is(.phone, .tall, .low) > .beads:not(.open) {
   opacity: 0;
   visibility: hidden;
   transform: translateY(-12px) scale(0.94);
   transform-origin: 100% 0;
   transition: opacity 0.18s, transform 0.25s, visibility 0s 0.25s;
 }
-:is(.phone, .tall) > .beads.open {
+:is(.phone, .tall, .low) > .beads.open {
   transition: opacity 0.18s, transform 0.45s cubic-bezier(0.34, 1.5, 0.5, 1), visibility 0s;
 }
 .phone .notes button {
@@ -579,10 +589,35 @@ nav span {
 .phone .notes .under button {
   transform: translate(-50%, calc(-50% + 32px));
 }
-/* a low wide room, as a phone lying down: only the names */
-@media (max-height: 520px) {
-  .wide nav span,
-  .wide .home .ask p {
-    display: none;
-  }
+/* a low wide room, as a phone lying on its side: only the names, and the words get the room under the things */
+.low nav span,
+.low.home .ask p,
+.low .last button span,
+.low .last p span {
+  position: absolute;
+  clip-path: inset(50%);
+}
+.low .ask {
+  left: 18px;
+  bottom: 16px;
+  max-width: 66vw;
+}
+.low .ask h1 {
+  font-size: 42px;
+}
+.low .ask p {
+  max-width: none;
+  margin: 6px 0 12px;
+}
+.low.home .ask h1 {
+  margin-bottom: 14px;
+}
+.low .last {
+  bottom: 16px;
+  gap: 10px;
+}
+.low .last button {
+  width: 44px;
+  padding: 0 0 0 3px;
+  justify-content: center;
 }

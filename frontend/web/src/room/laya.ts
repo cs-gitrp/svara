@@ -292,6 +292,11 @@ export class Laya implements Near {
     });
   }
 
+  /** Where the ball is that runs around with the time. */
+  runs({ laya, unit }: Plan): Point {
+    return this.place(laya.ring, unit, this.runner / this.matras);
+  }
+
   /** The threads: those the drums hang on, and the necklace. */
   threads(plan: Plan, pair: Lens, strand: Strand): void {
     const from = this.start(pair);

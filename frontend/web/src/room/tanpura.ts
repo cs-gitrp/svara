@@ -87,6 +87,11 @@ export class Tanpura implements Near {
   get gone(): boolean {
     return this.goes === 0 && this.close.at < 0.004;
   }
+  /** How often a second your note and the string beat against each other; nothing when you are one, or silent. */
+  get beating(): number {
+    return this.place === null ? 0 : this.beats;
+  }
+
   get calm(): number {
     return clamp(this.quiet.at, 0, 1);
   }

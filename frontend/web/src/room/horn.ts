@@ -165,6 +165,10 @@ void main() {
     float fold_ = mix(1.0, smoothstep(-0.05, 0.34, 1.0 - abs(how.y)), 0.42 * how.x);
     c = mix(dye * dye * 0.16, c, in_) * fold_;
     shine *= in_ * fold_;
+    // the lamp lies along the middle of a petal: one that turns its flat side to it glows, and isn't white all over
+    float streak = exp(-how.y * how.y * 5.5) * (1.0 - smoothstep(0.86, 0.99, how.x));
+    c += dye * shine * (1.0 - streak);
+    shine *= streak;
   }
   if (how.z > 1.5 && how.z < 2.5) {
     float out_ = smoothstep(0.0, 0.2, how.x);

@@ -62,6 +62,19 @@ export class Yarn {
     return y;
   }
 
+  /** What is sung at this second of it. */
+  at(t: number): Moment | null {
+    // the moments are ten milliseconds apart, but for the pauses of an engine that slept
+    let [low, high] = [0, this.moments.length - 1];
+    while (low < high) {
+      const mid = (low + high + 1) >> 1;
+      if (this.moments[mid].t <= t) low = mid;
+      else high = mid - 1;
+    }
+    const m = this.moments[low];
+    return m && Math.abs(m.t - t) < 0.03 ? m : null;
+  }
+
   get empty(): boolean {
     return !this.moments.some((m) => m.c !== null);
   }

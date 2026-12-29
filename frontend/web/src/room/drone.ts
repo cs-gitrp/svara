@@ -6,6 +6,7 @@
 import { type Note, Svara } from "../engine/svara";
 import type { Phrase } from "../phrase/phrase";
 import { TEENTAAL } from "../taals";
+import type { Doing } from "./girl";
 import { listen } from "./hum";
 import { petalOf, type Room } from "./room";
 import { FIRST, keep, mine } from "./sa";
@@ -37,6 +38,12 @@ export type Told = {
   worth: Habit | null;
   held: number;
   kept: boolean;
+};
+
+/** What the girl does meanwhile. */
+const HERS: Record<Step, Doing> = {
+  rings: "rests", asking: "waits", refused: "shrugs", missing: "shrugs", failed: "shrugs", sa: "waits", found: "rests", open: "waits", quiet: "waits", dead: "shrugs",
+  singing: "hears", try: "rests", sat: "rests", hear: "rests", yours: "waits",
 };
 
 /** Seconds of silence after which you have stopped, and after which a new phrase begins. */
@@ -111,7 +118,15 @@ export class Drone {
   }
 
   private say(told: Partial<Told>): void {
+    const { step } = this.told;
     this.told = { ...this.told, ...told };
+    const { girl } = this.room;
+    if (this.told.step !== step) {
+      this.room.asks = HERS[this.told.step];
+      if (this.told.step === "found") girl.cheer(0.6);
+      if (this.told.step === "sat") girl.cheer(1);
+      if (this.told.step === "yours") girl.give();
+    }
     this.tell(this.told);
   }
   get step(): Step {
@@ -272,6 +287,11 @@ export class Drone {
       }
       if (this.phrase.moments.length < 6000) this.phrase.moments.push(moment);
       tanpura.sing(c === null ? null : c - cents(sa), sa);
+      const { girl } = this.room;
+      girl.note = c === null ? null : (c - cents(sa) + 250) / 1700;
+      girl.loud = loudness(db);
+      girl.calm = tanpura.calm;
+      girl.off = tanpura.beating;
       if (this.step === "sa") return this.home();
       if (c === null) return;
       // "that's your Sa" stays for a moment, though you may be singing on
@@ -342,6 +362,7 @@ export class Drone {
       localStorage.setItem(SESSIONS, JSON.stringify([...all, { at: this.began, sa: this.told.sa, notes }].slice(-60)));
     }
     this.tanpura.leave();
+    room.asks = "rests";
     room.brushes = true;
     room.gramophone.goes = 0;
     room.now = () => performance.now() / 1000;

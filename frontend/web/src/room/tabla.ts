@@ -2,9 +2,10 @@
 
 import { PHRASES, said } from "../bols";
 import type { Note } from "../engine/svara";
-import { Story, type Word } from "../stage/story";
+import { type Now, Story, type Word } from "../stage/story";
 import { type Named, TEENTAAL } from "../taals";
 import { Laya } from "./laya";
+import { hands } from "./girl";
 import type { Room } from "./room";
 import { mine } from "./sa";
 
@@ -55,6 +56,7 @@ export class Tabla {
     this.low = low;
     this.force = force;
     this.story.tap(time, null, force);
+    this.room.girl.nod(0.5);
   }
 
   choose(taal: Named): void {
@@ -69,8 +71,23 @@ export class Tabla {
   }
 
   private readonly frame = (step: number): void => {
-    this.laya.see(this.story.look(step));
+    const now = this.story.look(step);
+    this.laya.see(now);
+    this.show(now);
   };
+
+  /** The girl claps the taal while it is played, and waves where it is empty. */
+  private show({ at, matra }: Now): void {
+    const { room, taal, laya } = this;
+    const plays = at !== null && matra !== null;
+    room.asks = plays ? "keeps" : "rests";
+    if (!plays || room.girl.does !== "keeps") return;
+    const n = laya.matras;
+    const here = ((at % n) + n) % n;
+    room.girl.keep(here, matra, hands(taal.theka), n);
+    // she watches the ball go round, and looks at you when it comes to sam
+    room.girl.seen = here < 1.4 || here > n - 0.6 ? null : laya.runs(room.plan);
+  }
 
   private hear(note: Note): void {
     this.laya.hear(note, 2 * this.sa);
@@ -80,8 +97,13 @@ export class Tabla {
       // it is tuned to Sa: the petal of Sa answers the dayan, and the bass moves them all
       if (w[0]) horn.sing(0, 0.55 * w[2]);
       if (w[1] === 1) for (let k = 0; k < 7; k++) horn.sing(k, 0.2 * w[2]);
-    } else if (what === "landed") for (let k = 0; k < 7; k++) horn.sing(k, 1.15);
-    else if (what === "matra") this.say({ tempo: Math.round(w[3]) });
+    } else if (what === "landed") {
+      for (let k = 0; k < 7; k++) horn.sing(k, 1.15);
+      this.room.girl.cheer(1);
+    } else if (what === "matra") {
+      this.room.girl.nod(w[0] === 0 ? 1 : 0.4);
+      this.say({ tempo: Math.round(w[3]) });
+    }
     else if (what === "tihai") this.say({ phrase: said(`X ${PHRASES[w[3]] ?? ""}`).join(" ") });
   }
 
@@ -92,6 +114,7 @@ export class Tabla {
     this.story.end();
     this.laya.onmatra = null;
     this.laya.leave();
+    room.asks = "rests";
     room.gramophone.goes = 0;
     room.clear(false);
   }

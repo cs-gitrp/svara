@@ -5,6 +5,7 @@
 
 import { type Note, Svara } from "../engine/svara";
 import { TEENTAAL } from "../taals";
+import type { Doing } from "./girl";
 import type { Room } from "./room";
 import { cents, hertz, loudness, Yarn } from "./yarn";
 
@@ -31,6 +32,11 @@ const ENOUGH = 0.45;
 const WAITING = 6;
 /** Nobody hums for longer than this in one breath; after it the line is laid out anyway. */
 const MOST = 60;
+
+/** What the girl does meanwhile. */
+const HERS: Record<Step, Doing> = {
+  asking: "waits", open: "waits", quiet: "waits", singing: "hears", shown: "rests", refused: "shrugs", missing: "shrugs", failed: "shrugs", dead: "shrugs",
+};
 
 /** Opens the microphone, and says what became of it. */
 export async function listen(svara: Svara): Promise<"open" | "refused" | "missing" | "failed"> {
@@ -62,6 +68,8 @@ export class Hum {
   private say(step: Step | null): void {
     if (step === this.step) return;
     this.step = step;
+    this.room.asks = step ? HERS[step] : "rests";
+    if (step === "shown") this.room.girl.cheer(0.8);
     this.tell(step);
   }
 
@@ -121,6 +129,7 @@ export class Hum {
       this.behind += (late - this.behind) * (late < this.behind ? 1 : 0.02);
       this.loudest = Math.max(this.loudest, db);
       this.yarn.moments.push({ t: time, c: hz > 0 ? cents(hz) : null, loud: loudness(db) });
+      this.room.girl.hear(hz > 0 ? cents(hz) : null, loudness(db));
       if (hz > 0) this.room.gramophone.hold(3, 0.1 * loudness(db), 0.01);
       if (hz > 0 && this.step !== "singing" && this.yarn.sung > 0.1) this.say("singing");
     } else if (what === "held") {

@@ -103,11 +103,16 @@ export function Home() {
       for (const one of e.getCoalescedEvents?.() ?? [e]) r.tease({ x: one.clientX, y: one.clientY }, one.timeStamp);
     };
     const leave = () => r.leave();
+    const stir = () => r.girl.stir();
+    const poke = (e: PointerEvent) => void r.poke({ x: e.clientX, y: e.clientY });
     for (const what of ["pointerup", "keydown", "click"]) addEventListener(what, wake, true);
+    for (const what of ["pointermove", "pointerdown", "keydown"]) addEventListener(what, stir, true);
+    canvas.current.addEventListener("pointerdown", poke);
     addEventListener("pointermove", move);
     document.documentElement.addEventListener("pointerleave", leave);
     return () => {
       for (const what of ["pointerup", "keydown", "click"]) removeEventListener(what, wake, true);
+      for (const what of ["pointermove", "pointerdown", "keydown"]) removeEventListener(what, stir, true);
       removeEventListener("pointermove", move);
       document.documentElement.removeEventListener("pointerleave", leave);
       h.end();
@@ -134,6 +139,26 @@ export function Home() {
   useEffect(() => {
     if (step !== null && step !== "singing") title.current?.focus({ preventScroll: true });
   }, [step]);
+
+  // on a phone the girl stands behind whatever button is at her place, and goes with it
+  useEffect(() => {
+    const r = room.current;
+    if (!r || at.kind !== "phone") return;
+    let n = 0;
+    const look = () => {
+      if (n++ % 8) return;
+      const row = [...document.querySelectorAll<HTMLElement>(".ask button")].filter((b) => {
+        const { left, right } = b.getBoundingClientRect();
+        return left < at.girl.x && right > at.girl.x && !b.closest(".still:not(.stirred)");
+      });
+      r.ledge = row.length ? Math.min(...row.map((b) => b.getBoundingClientRect().top)) : null;
+    };
+    r.before.add(look);
+    return () => {
+      r.before.delete(look);
+      r.ledge = null;
+    };
+  }, [at]);
 
   const mute = () => {
     if (room.current) room.current.strings.muted = !muted;
@@ -206,7 +231,7 @@ export function Home() {
 
   const listening = step === "asking" || step === "open" || step === "quiet" || step === "dead" || step === "singing";
   return (
-    <main className={`room ${at.kind} ${now} ${step ? `hums ${step}` : way ? `hums ${way}` : "home"}`} style={dress(tones(accent, THEMES.day))}>
+    <main className={`room ${at.kind}${at.low ? " low" : ""} ${now} ${step ? `hums ${step}` : way ? `hums ${way}` : "home"}`} style={dress(tones(accent, THEMES.day))}>
       <canvas ref={canvas} aria-hidden="true" />
 
       {film && (
