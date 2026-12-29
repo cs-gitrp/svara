@@ -1,6 +1,6 @@
 # Svara: Design
 
-**Status:** direction set by Chandan on 26 Dec 2026, evening; being proved in small pieces · Companions: [PRD](PRD.md) §6,
+**Status:** direction set by Chandan on 26 Dec 2026; **wool is the identity, decided by Chandan on 29 Dec 2026** · Companions: [PRD](PRD.md) §6,
 [TRD](TRD.md) §5 (the engine), [38 references](../design-research/README.md), [films, characters and moving logos](../design-research/film-and-logo.md)
 
 ## 1. The idea
@@ -59,10 +59,9 @@ picture is moved by it, and so is your own line when you practise. Nobody has to
   are live, so they can take your colour.
 - Skip is always there. Once only, easy to replay. With the sound off the trembling still tells it. With reduced motion: six still pictures
   that change as she gets closer.
-- Three styles were tested on the same eleven seconds and the same performance: see `film/`.
-  **The pick for now is the woollen puppet**, and the whole film is drawn in it. Everything in it could be touched, a face of felt can sulk and
-  laugh, and the app can go on in the same wool, so the join is a place and not a trick. Cut paper is finished and lovely but stays flat
-  where the app has depth. The third, thick oil paint laid over our own pictures by an open model, is being drawn.
+- Three styles were tested on the same eleven seconds and the same performance: see `film/`. **Wool it is**, for the film and for all of
+  Svara. Everything in it could be touched, a face of felt can sulk and laugh, and the app goes on in the same wool, so the join is a place and
+  not a trick. Cut paper stayed flat where the app has depth, and thick oil paint could not carry on into things you touch.
 - **A slow line gets the sound and nine stills** (measured from how fast the room's own pictures came, not from what the browser guesses).
   If a film stands still for over a second, the sound goes on and the stills take over. It never keeps anyone waiting.
 
@@ -97,6 +96,25 @@ A room with one wall and soft light, and a mobile hanging in it.
 - **The last thing you played** hangs lowest, nearest your hand: its own real line in wool, with a play button.
 - On a phone the mobile is tall: the horn on top, the rest on one long thread you pull down with a thumb.
 - Newcomers see three things and "more"; the rest comes down when it is wanted.
+
+**The girl lives here.** When the film is over she comes up from behind the gramophone and stays, as your partner and not as a mascot: every
+thing she does tells you something that is true at that moment. She never talks, never blocks a word or a button, and never judges you.
+
+| When | She | What it tells you |
+|---|---|---|
+| Nobody does anything | looks at what moves, and at you; after a while she dozes off behind the box | The room is awake, and nothing is asked of you |
+| It is your turn | puts a hand to her ear, or holds it out to you | The horn is open |
+| You sing | shuts her eyes and hums; her hand is as high as your note | You are heard, and how high you are |
+| You are a little off the string | trembles, at the real rate | How far off you are |
+| You are in tune | stands still | The same thing the string says |
+| The tabla plays | claps the taal and waves where it is empty | Where you are in it, the way students are taught to keep it |
+| A phrase is played | sings it, and looks along the line | What is sounding now |
+| Nothing can be heard, or something failed | shrugs, unsure | It isn't you |
+| It worked | is glad for a second, and it is over | |
+
+She keeps the film's two rates: fifteen drawings a second for her, sixty for everything around her, for trembling, and for the instant of a
+clap. A fast stroke of the cursor blows through her hair; a tap, and she hops and sings the next note. On a phone she stands behind whatever
+button is under your thumb. With reduced motion she is simply there, with the right face.
 
 ## 6. Inside
 
@@ -167,6 +185,9 @@ read as Sa Re Ga or सा रे ग. Words are short and warm and say what to 
   30 frames a second.
 - **The room:** one WebGL canvas. The woollen things are pictures from the same Blender scenes as the film, drawn once as light and shade with
   no colour, so the page can dye them in any accent while they swing. That is how it can look like the film and still cost almost nothing.
+- **The girl** is no clip, because no clip can answer. Blender draws her in 298 pieces (21 directions of the head, six pairs of eyes and six
+  mouths for each, 23 places for her arms) and the page puts her together, so she can do what nobody drew: look at *your* cursor, clap on
+  *this* beat. Her skin and hair are her own; her frock takes the accent.
 - **Words and buttons** are ordinary HTML above it, so they can be read, found, selected and pressed by anyone and anything.
 - **Movement** is small physics (threads, weights, springs) stepped by the clock. The audio thread never waits for the picture.
 - 60 frames a second on a GT 730 with the engine running. If a frame takes too long, resolution goes down before anything else.
@@ -174,7 +195,7 @@ read as Sa Re Ga or सा रे ग. Words are short and warm and say what to 
 ## 12. Sizes and people
 
 - **Desktop first:** designed at 1440 and 1920, checked at 1280 and on a small laptop. The phone has its own layout (390, 360), and so has a
-  tablet (820). Installed from the browser and offline it is the same.
+  tablet (820) and a phone on its side. Installed from the browser and offline it is the same.
 - Everything a mouse does, a finger and a key can do. Targets 44 px or more. Focus is always visible.
 - A screen reader hears what matters, at most once in two seconds. Everything on the canvas has its equal in HTML.
 - Reduced motion: nothing swings; things fade, and the trembling becomes a number.

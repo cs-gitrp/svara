@@ -13,6 +13,7 @@ everything stands still. Then it bursts.
 | `score.py` | The tune, the record, her voice (made here, nobody was copied), Svara's own tabla, and the clock the pictures move by |
 | `story.py`, `acting.py` | What she does and when, from the needle to the horn, in one take |
 | `puppet/scene.py` | Every picture, built from nothing: the girl, the horn, the light, the eye. The last one is exactly the page's first |
+| `puppet/live.py`, `puppet/pack_live.py` | The girl in 298 pieces, so that the page can move her itself, and the sheets they are packed on |
 | `kit.py`, `blend.py` | Shapes, and what every Blender scene shares |
 | `draw.sh`, `join.sh` | Draw on a machine that has nothing yet, and put the pictures together |
 
