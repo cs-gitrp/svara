@@ -23,7 +23,7 @@ import numpy as np
 sys.path[:0] = [str(Path(__file__).resolve().parents[1]), str(Path(__file__).resolve().parent)]
 import kit
 import scene
-from blend import linear, towards
+from blend import towards
 from kit import turn
 
 V = np.array
@@ -51,11 +51,12 @@ LEFT_ARM = {  # her right one, on our left
 }  # fmt: skip
 RIGHT_ARM = {
     "rest": {}, "apart": {"hand_x": 0.03, "hand_y": -0.10, "hand": 1.0, "roll": 1.15}, "near": {"hand_x": -0.19, "hand_y": -0.12, "hand": 1.0, "roll": 1.15},
-    "clap": {"hand_x": -0.315, "hand_y": -0.14, "hand": 1.0, "roll": 1.15}, "up": {"hand_x": 0.40, "hand_y": 1.02, "hand": 1.0}, "think": {"hand_x": -0.17, "hand_y": -0.02, "hand": 0.1},
+    "clap": {"hand_x": -0.315, "hand_y": -0.14, "hand": 1.0, "roll": 1.15}, "up": {"hand_x": 0.40, "hand_y": 1.02, "hand": 1.0}, "think": {"hand_x": -0.15, "hand_y": 0.12, "hand": 0.1},
     "ear": {"hand_x": 0.34, "hand_y": 0.72, "hand": 0.35},
 }  # fmt: skip
 WORN = {"frock": "#00e700", "trim": "#e70000", "skin": "#8c8c8c", "hair": "#262626", "hair2": "#303030", "blush": "#8c8c8c"}  # as light: 0.8 of green is the second wool, of red the first
-OWN = dict(scene.WOOL)
+OWN = scene.WOOL | {"clip": scene.WOOL["pale"]}  # in the film the room is teal and so is her clip; here the room can be any colour
+RAISED = ("note2", "note3", "note4", "note5", "note6", "note7", "hello", "up", "ear", "think")  # arms beside her face: her hair keeps the light off them, and is not there
 
 
 def owner(name: str) -> str:
@@ -64,6 +65,10 @@ def owner(name: str) -> str:
         return ("sleeve" if m[1] in ("sleeve", "cuff") else "arm") + (" left" if m[2] == "-1" else " right")
     if re.fullmatch(r"frock|hem|collar|button.*", name):
         return "frock"
+    if m := re.fullmatch(r"lock(\d+)", name):  # what hangs at her back lies behind the frock
+        k = int(m[1])
+        round_ = (k + 0.5) / 46 if k < 46 else (k - 45) / 40  # scene.girl lays 46 locks from the back round to the back, and 40 over them
+        return "back" if abs(round_ - 0.5) > 0.29 else "head"
     return "neck" if name == "neck" else "none" if re.match(r"leg|boot|sock", name) else "head"
 
 
@@ -107,43 +112,39 @@ def patch(p: dict[str, float], az: tuple[float, float], el: tuple[float, float])
     return [float(pts[:, 0].min()) - 0.06, float(pts[:, 2].min()) - 0.05, float(pts[:, 0].max()) + 0.06, float(pts[:, 2].max()) + 0.05]
 
 
-def pictures() -> dict[str, tuple[dict[str, float], str, str, list[float], list[str]]]:
-    """Name, and: her pose, what is drawn, what it is cut by, the piece of the picture, and whether it is worn."""
-    out = {}
+type Picture = tuple[dict[str, float], str, tuple[str, ...], tuple[str, ...], list[float], bool]
+
+
+def pictures() -> dict[str, Picture]:
+    """Name, and: her pose, what is drawn, what it is cut by, what isn't there at all, the piece of the picture, and whether it is worn."""
+    out: dict[str, Picture] = {}
+    bare = ("arm left", "arm right", "sleeve left", "sleeve right")
     for i, yaw in enumerate(YAWS):
         for k, pitch in enumerate(PITCHES):
             p = REST | {"turn": yaw / 0.95, "nod": pitch / 0.62}
-            out[f"head-{i}{k}"] = (p, "head", "", [-1.05, -0.35, 1.05, 1.62], "own")
+            out[f"head-{i}{k}"] = (p, "head", (), (), [-1.05, -0.35, 1.05, 1.62], False)
+            out[f"back-{i}{k}"] = (p, "back", (), (), [-1.05, -0.45, 1.05, 1.2], False)
             for name, face in EYES.items():
-                out[f"eyes-{i}{k}-{name}"] = (p | face, "head", "", patch(p, (-0.78, 0.78), (-0.24, 0.62)), "own")
+                out[f"eyes-{i}{k}-{name}"] = (p | face, "head", (), (), patch(p, (-0.78, 0.78), (-0.24, 0.62)), False)
             for name, face in MOUTHS.items():
-                out[f"mouth-{i}{k}-{name}"] = (p | face, "head", "", patch(p, (-0.42, 0.42), (-0.86, -0.27)), "own")
-    out["neck"] = (REST, "neck", "", [-0.3, -0.2, 0.3, 0.7], "own")
-    out["frock"] = (REST, "frock", "", [-0.8, -1.1, 0.8, 0.5], "worn")
+                out[f"mouth-{i}{k}-{name}"] = (p | face, "head", (), (), patch(p, (-0.42, 0.42), (-0.86, -0.27)), False)
+    out["neck"] = (REST, "neck", (), bare, [-0.3, -0.2, 0.3, 0.7], False)
+    out["frock"] = (REST, "frock", (), bare, [-0.8, -1.1, 0.8, 0.5], True)
     for side, arms in (("left", LEFT_ARM), ("right", RIGHT_ARM)):
         box = [LEFT, -0.75, 0.35, 1.35] if side == "left" else [-0.35, -0.75, RIGHT, 1.35]
         for name, pose in arms.items():
-            out[f"arm-{side}-{name}"] = (REST | pose, f"arm {side}", "", box, "own")
-            out[f"sleeve-{side}-{name}"] = (REST | pose, f"sleeve {side}", f"arm {side}", box, "worn")
+            gone = ("head", "back") if name in RAISED else ()
+            out[f"arm-{side}-{name}"] = (REST | pose, f"arm {side}", ("frock",), gone, box, False)
+            out[f"sleeve-{side}-{name}"] = (REST | pose, f"sleeve {side}", ("frock", f"arm {side}"), gone, box, True)
     return out
 
 
 def lights() -> None:
-    def lamp(power: float, where: tuple[float, float, float], size: float) -> None:
-        d = bpy.data.lights.new("lamp", "AREA")
-        d.energy, d.shape, d.size = power, "DISK", size
-        ob = bpy.data.objects.new("lamp", d)
-        ob.location, ob.rotation_euler = V(where) + V([0, 0, 0.4]), towards(-V(where))
-        bpy.context.collection.objects.link(ob)
-
-    lamp(430, (-3.4, -4.2, 4.2), 2.2)
-    lamp(110, (3.8, -3.6, -0.6), 3.0)
-    lamp(170, (1.6, 3.2, 3.2), 1.4)
-    w = bpy.data.worlds.new("air")
-    bpy.context.scene.world = w
-    w.use_nodes = True
-    w.node_tree.nodes["Background"].inputs[0].default_value = (1, 1, 1, 1)
-    w.node_tree.nodes["Background"].inputs[1].default_value = 0.30
+    """The film's own light on a sunny day, moved to where she is."""
+    before = set(bpy.context.collection.objects)
+    scene.light({"sun": 1.0, "t": 0.0})
+    for ob in set(bpy.context.collection.objects) - before:
+        ob.location.x += 0.98
 
 
 def main() -> None:
@@ -159,7 +160,7 @@ def main() -> None:
     first, parts = (int(v) for v in o.part.split(":"))
     todo = [(n, p) for n, p in pictures().items() if re.fullmatch(o.only, n)][first::parts]
     wide, high = round((RIGHT - LEFT) * o.dense), round((HIGH - LOW) * o.dense)
-    for name, (pose, shown, cut, box, colours) in todo:
+    for name, (pose, shown, cut, gone, box, worn) in todo:
         bpy.ops.wm.read_factory_settings(use_empty=True)
         s = bpy.context.scene
         s.render.engine = "CYCLES"
@@ -171,23 +172,23 @@ def main() -> None:
         # whole pixels, so that a face lies exactly on the head it belongs to
         x0, z0, x1, z1 = (round(np.clip((v - at) * o.dense, 0, most)) for v, at, most in zip(box, (LEFT, LOW, LEFT, LOW), (wide, high, wide, high), strict=True))
         r.border_min_x, r.border_max_x, r.border_min_y, r.border_max_y = x0 / wide, x1 / wide, z0 / high, z1 / high
-        s.view_settings.view_transform = "Standard"
+        s.view_settings.view_transform = "Standard" if worn else "Khronos PBR Neutral"  # light has to stay as it is, her own colours look as in the film
         r.image_settings.file_format, r.image_settings.color_mode = "PNG", "RGBA"
         r.filepath = str(out / f"{name}.png")
 
         scene.WOOL.update(OWN)
-        if colours == "worn":
+        if worn:
             scene.WOOL.update({k: (v, v) for k, v in WORN.items()})
         on = Pieces()
-        if colours == "worn":
+        if worn:
             on.plain("button", "#e70000", 0.25, coat=0.5)
         scene.girl(on, pose)
         on.grow()
         for who, obs in on.whose.items():
             for ob in obs:
-                ob.visible_camera = who in (shown, cut)
-                ob.is_holdout = who == cut
-                ob.hide_render = who == "none" or ob.hide_render
+                ob.visible_camera = who == shown or who in cut
+                ob.is_holdout = who in cut
+                ob.hide_render = who == "none" or who in gone
         lights()
         c = bpy.data.cameras.new("eye")
         c.type, c.ortho_scale = "ORTHO", max(RIGHT - LEFT, HIGH - LOW)
