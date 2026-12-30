@@ -1,6 +1,6 @@
 # Design research: 38 references, played with and filmed
 
-Step 1 of [DESIGN.md](../product/DESIGN.md) §0.1. Everything here was opened on **26 December 2026** in a real browser (Chrome,
+Done before [the design](../product/DESIGN.md) was chosen. Everything here was opened on **26 December 2026** in a real browser (Chrome,
 1440x900 and 390x844) and filmed: toys were played, pages were scrolled to the end. We take principles, never a look.
 
 The film sheets stay on this PC in `docs/design-research/frames/` (git-ignored, because they show other people's work). Each entry

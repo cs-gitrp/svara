@@ -1,0 +1,65 @@
+.bol {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: var(--field, #e2350e);
+  color: var(--ink, #1f0408);
+  font-family: "Anek Latin", sans-serif;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.bol canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: pointer;
+}
+.bol .low {
+  position: absolute;
+  inset: auto 3.5vw 0;
+  height: max(11vh, 13vmin);
+  padding-bottom: env(safe-area-inset-bottom);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
+}
+.bol p {
+  flex: 1;
+  margin: 0;
+  /* yellow is you: what is said to you, and what you do */
+  color: #ffe03a;
+  font-size: max(2.7vh, 21px);
+  font-weight: 700;
+  font-stretch: 100%;
+  line-height: 1.06;
+  letter-spacing: -0.005em;
+  text-wrap: balance;
+}
+.bol p.big {
+  font-size: max(5.5vh, 6.5vmin);
+  line-height: 1;
+}
+/* the syllable that was just played stands at the left, drawn with the letters */
+.bol.playing p {
+  margin-left: calc(max(5.5vh, 6.5vmin) * 2.35);
+}
+.bol button {
+  pointer-events: auto;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: max(2.4vh, 16px);
+  font-weight: 600;
+  cursor: pointer;
+}
+.bol button:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 2px;
+}

@@ -24,7 +24,7 @@ Nothing is built. Reused from Chandan's other projects:
 
 ```mermaid
 flowchart LR
-  subgraph Device["Phone or laptop (PWA, later native shell)"]
+  subgraph Device["Desktop, laptop or phone (web app, installable)"]
     MIC[Mic / file / Web MIDI / accelerometer]
     AW["AudioWorklet<br/>capture + resample + ring buffer<br/>svara-core WASM: DSP, NLMS echo cancel,<br/>onset flux, scheduler"]
     SYN["Synth worklet<br/>tanpura, tabla, harmonium, bansuri"]
@@ -298,7 +298,7 @@ One Rust crate, three targets:
 |---|---|---|
 | `wasm32-unknown-unknown` (SIMD) | Worklets and workers in the browser | `wasm-bindgen`, `wasm-opt -O3` |
 | Python extension (PyO3, `maturin`) | Training data prep, evals, server pipelines | wheels built in CI |
-| Native (aarch64, x86_64) | Native shells (PL5), later the VST plugin | `cargo` |
+| Native (x86_64, aarch64) | Later the VST plugin | `cargo` |
 
 Modules: `resample`, `flux` (onset strength), `nlms` (echo canceller), `viterbi` (pitch smoothing), `segment` (swara
 events), `grammar` (§4.4), `dtw` (subsequence DTW, online DTW), `pf` (particle filter for tempo and cycle position),
@@ -344,6 +344,18 @@ reference signal, estimating the speaker-to-mic path and subtracting it. Residua
 detected onset within ±15 ms of one of our own scheduled strokes counts at 0.2 weight in the follower. Headphones remain
 the recommended setup and the prototype default. Accuracy with speakers is reported separately (EVALS §4).
 
+**The tanpura (built, `core/svara-core/src/own.rs`).** A drone in tune with the singer is the worst echo there is: it sounds like a voice that is
+always right. But we make it ourselves, partial by partial, and all that a speaker, a room and the way back can do to a steady tone is to
+change its strength and shift it. So there is one complex number to learn for each pitch, strings that share a pitch share it, and
+our tones are subtracted before the voice tracker hears anything. What it must not do is learn the *singer*, who is on the same pitch
+by design:
+- it learns fast in silence, slowly while somebody sings, and less the louder the microphone is than what we expect of ourselves;
+- it remembers how strongly the strings come back. After a tuning only that counts, because the strings are usually tuned to a note
+  that is being held at that moment;
+- a note at one of our own pitches that is weaker than what was just taken away isn't called a voice.
+
+Bars: `evals/bars/2026-12-26-drone.json`. The room in that test is made up; a real laptop and a real phone are measured apart.
+
 ### 5.6 Device tiers (added in planning)
 
 | Tier | Detected by | Models | Display |
@@ -369,7 +381,7 @@ land in tier B or C; the reference phone (to be chosen, see open questions) shou
 - **Web MIDI** (DH10): exact note input from a keyboard; Chrome/Edge (desktop, Android).
 - **Accelerometer** (LY9): `DeviceMotionEvent` at 60-100 Hz (device dependent); R20 detects foot taps. iOS needs a
   permission prompt.
-- **Haptics:** `navigator.vibrate` on Android; iOS Safari has no vibration API (native shell only).
+- **Haptics:** `navigator.vibrate` on Android; iOS Safari has no vibration API.
 - **Wake Lock** keeps the screen on in Riyaaz and Mehfil.
 - **Share target** (SB1): the PWA registers as a Web Share Target for audio files on Android.
 - **Tab audio** (LN13, added 26 Dec): `getDisplayMedia({video, audio})` in desktop Chrome and Edge; the video track is stopped at
@@ -1178,7 +1190,7 @@ underruns, battery), `model_quality` (consented: set sizes, corrections).
 | Legal: transcriptions of copyrighted songs | Private only; no sharing, no catalogue; legal review before production |
 | Raga grammar disagreements between gharanas | Variants in specs; "in most renditions"; cite sources; musician review when possible (not a dependency) |
 | Licences of pretrained weights (HTDemucs, MERT, RMVPE, PESTO) | DATA.md per item; production retrains on owned/licensed data |
-| iOS Safari limits (no vibration, background audio, WebGPU support level) | Feature detection; native shell later (PL5) |
+| iOS Safari limits (no vibration, background audio, WebGPU support level) | Feature detection, and the app says what is missing there |
 | Scope (about 105 features) | Phases end complete; demo slice first; P2 items wait; everything joins through one object (§8.8), so a late mode never blocks an early one |
 | Every single feature gets copied or already exists | The value is the joined path and the measured quality, not any one feature ([REDTEAM](REDTEAM.md)) |
 | Speech mistaken for singing, or the other way round | The gate is measured on its own before any voice feature ships; voice can always be turned off |

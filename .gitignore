@@ -35,3 +35,9 @@ next-env.d.ts
 /.scratch/
 # written again by every `next dev`
 /frontend/web/AGENTS.md
+# the film itself is 47 MB: it comes from the film workflow's artifacts and will be a release file, not a file in git
+/frontend/web/public/film/*.mp4
+/frontend/web/public/film/wide.webm
+/frontend/web/public/film/tall.webm
+# rules for one PC and its owner
+/CLAUDE.local.md

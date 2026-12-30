@@ -13,7 +13,7 @@ slice comes first** (Phase 1: every demo segment, thin); then depth in layers, e
 - Tests pass: `cargo test`, `pytest`, `ruff`, `tsc`, `next build`, Playwright smoke; parity tests if a model changed.
 - If a model changed: its EVALS gate ran and the results JSON is committed; the model card is updated.
 - If audio code changed: the worklet allocation test passes; underrun stress test passes.
-- If the UI changed: designed first (DESIGN.md), then checked in Din and Raat at 360/390/820/1440/1920, reduced motion,
+- If the UI changed: designed first (DESIGN.md), then checked in all seven accents at 1440/1920 first, then 1280/820/390/360, reduced motion,
   keyboard, axe; no console errors; frame rate checked on the phone.
 - Every state for that screen exists (DESIGN §7).
 - Fallback implemented (device tier, offline, quota).
@@ -40,7 +40,7 @@ slice comes first** (Phase 1: every demo segment, thin); then depth in layers, e
 | M4 Any song, any lesson | 86 | Dhun and Sabak complete with uploads and workflows |
 | M5 Words, coach, assistants | 112 | Dhun-se-Bol, coach with memory, full MCP + Apps; v0.9.0 |
 | M6 Business and scale | 131 | Accounts, payments, teacher tier, DPDP, production infra proven in kind |
-| M7 Launch | 142 | Mobile shell, home page story, case study; v1.0.0 |
+| M7 Launch | 142 | The film and the room finished, case study; v1.0.0 |
 
 ## Phase 0: Foundations (days 1-6)
 
@@ -110,13 +110,17 @@ slice comes first** (Phase 1: every demo segment, thin); then depth in layers, e
 | Step | What | Done when |
 |---|---|---|
 | A3 | Front-end research and three working directions, before any real screen (DESIGN §0) | The same moment (taps, tabla follows) works with real sound in three different worlds; reviewers have judged them; one is chosen and Chandan has seen all three |
+| A24 | **The three hard pieces of the new direction** (DESIGN §1, set 26 Dec 2026): the girl in three styles on the same eleven seconds; the horn becoming the mark and then the room, with the join between video and live; one accent change with the cursor playing | Each runs in a browser with sound; reviewers who didn't make them judged them against the brief; Chandan has seen the three styles and the pick |
+| A25 | The opening film in full (DESIGN §3), never holding up the app | 25 to 30 s, skippable, with a still, sound off and reduced motion; small enough to start within 2 s on 4G |
 | A18 | **The riskiest claim first:** can it follow a *singer*? Recorded singing with claps as the truth, then live on the reference phone; round trip of sound measured wired, on speaker and on Bluetooth | A number for taps, for a tabla player and for a singer, before anything is built on it. If singers fail, the product says "claps, taps and instruments" and Phase 4 works on the rest |
 | A19 | CN1 the phrase as one shared object (`Phrase` in `core/svara-schema`: Sa, contour, swaras, ornaments, raga set, timing, source, who may see it), before the modes are built on it | Hum → practise → keep → open in Claude, thin but real; round-trip tests |
 | A4 | TR1 try without a mic; built-in clips that are ours | Acceptance in PRD §5.12, by an automated fresh visitor with the mic blocked |
 | A5 | TR2 second demo order, recorded; the public page opens with it | Video in the README; page live |
 | A6 | US1 invite link, "this felt wrong", opt-in counts without audio | First 5 learners in; every report opens at its moment |
 
-- [ ] Front-end research and three working directions
+- [x] Front-end research and three working directions (26 Dec: Bol, Skin, Ghera; they live on as places inside the app)
+- [ ] The girl, the join, the accent and the cursor proved and judged
+- [ ] The opening film
 - [ ] Following a singer: measured, and the claim decided
 - [ ] One phrase carried through hum, practice, keep and Claude
 - [ ] Try it without a mic
@@ -425,15 +429,15 @@ All in Codespaces/GitHub Actions with kind (no Docker on Chandan's PC, no cloud 
 - [ ] Security policies
 - [ ] Runbooks and cost model
 
-## Phase 12: Mobile shell, home page, launch (days 132-142)
+## Phase 12: The film and the room finished, launch (days 132-142)
 
 | Day | Step | Done when |
 |---|---|---|
-| 132 | Device tiers finalised (A/B/C) and tested on the reference phone, a low-end Android and the PC | Each tier passes its EVALS §5 rows |
+| 132 | Device tiers finalised (A/B/C) and tested on the PC, a laptop, the reference phone and a low-end phone | Each tier passes its EVALS §5 rows |
 | 133 | LN8 sections + instruments (R15, R16) and LN9 Mehfil mode with battery test | 2-hour battery run measured |
-| 134 | Capacitor shell (Android first): native audio path, background tanpura, haptics | Native latency vs PWA measured |
-| 135 | Home page chapters 1-4 (opening, Lens, Riyaaz, Laya) with real replays | Design checklist; GT 730 frame rate |
-| 136 | Home page chapters 5-9 + footer letters | Same |
+| 134 | Installing and offline finished on desktop and phone; what the web can't do, said in the app (the native shells were dropped on 26 Dec 2026) | Installed app opens, plays and records with the network off |
+| 135 | The opening film, final render, and its join with the room (DESIGN §3) | Design checklist; nobody of three viewers can say where video ends; GT 730 frame rate |
+| 136 | The room: every way in, every state (DESIGN §5, §10) | Same |
 | 137 | Models page (instrument cabinet) + Evidence page (register) final | Every number from results files |
 | 138 | Full design pass across all modes (consistency; no page older than another) | Checklist on every screen |
 | 139 | Reviewers who didn't write it (separate agents given the code) + fixes | All real findings fixed |
@@ -443,8 +447,8 @@ All in Codespaces/GitHub Actions with kind (no Docker on Chandan's PC, no cloud 
 
 - [ ] Device tiers final
 - [ ] Sections, instruments, Mehfil mode
-- [ ] Android native shell
-- [ ] Home page story (all chapters + footer)
+- [ ] Installed and offline on desktop and phone
+- [ ] The film and the room
 - [ ] Models and Evidence pages
 - [ ] Full design pass + independent review
 - [ ] Case study and DEFENSE numbers
@@ -471,7 +475,6 @@ All in Codespaces/GitHub Actions with kind (no Docker on Chandan's PC, no cloud 
 - [ ] CO7 weekly riyaaz letter
 - [ ] R21 coach small model via Distill (needs traces)
 - [ ] JB2 two phones, one taal
-- [ ] iOS shell
 - [ ] PL7 Hindi interface
 - [ ] Roadmap 2.0 Carnatic
 

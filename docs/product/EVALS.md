@@ -140,6 +140,11 @@ Bars apply to the real, held-out test set unless labelled otherwise. "Baseline" 
 | Laya: same with laptop speakers (echo canceller on) | headphones result | ≤ headphones + 15 ms |
 | Laya following a singer (claps/taps + voice onsets): sam landing p95 | n/a | ≤ 60 ms (target; reported honestly as the hardest case) |
 
+**Known miss (26 Dec 2026).** Our own aim for a player as even as a machine who gets 1.5% quicker with every matra is to stay within 40 ms.
+The tabla is up to 70 ms late on the fourth and fifth matra of the change, then it is with the player again. Two searches of 130
+rounds each, and a version that learns how even somebody's hands are, didn't solve it: numbers that come near 40 ms follow hands
+with a human spread of 15 ms worse (80 ms instead of 52). The test stays in `engine.rs` with its 40 ms, marked as missed.
+
 ### 4.9 R8 Onsets and strokes; R20 foot taps
 
 | Metric | Baseline | Bar (target) |

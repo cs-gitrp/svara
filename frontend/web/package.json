@@ -1,0 +1,23 @@
+{
+  "name": "svara-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev -p 3310",
+    "build": "next build",
+    "start": "next start -p 3310",
+    "types": "tsc -p tsconfig.check.json",
+    "test": "node --test --experimental-transform-types --disable-warning=ExperimentalWarning --import ./tests/resolve.mjs \"tests/*.test.ts\""
+  },
+  "dependencies": {
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "22.19.0",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "typescript": "5.9.3"
+  }
+}

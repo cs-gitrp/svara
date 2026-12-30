@@ -1,0 +1,195 @@
+/* the names of the strings, just past the balls they bend over */
+.lanes {
+  position: absolute;
+  top: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  pointer-events: none;
+}
+.lanes li {
+  position: absolute;
+  left: calc(30 * var(--u));
+  top: calc(-37 * var(--u));
+  opacity: 0;
+  font-size: max(15px, calc(23 * var(--u)));
+  line-height: 1.2;
+  font-weight: 620;
+  letter-spacing: -0.015em;
+  white-space: nowrap;
+}
+.lanes span {
+  position: relative;
+  display: inline-block;
+  transform-origin: 0 80%;
+  transition: scale 0.25s cubic-bezier(0.34, 1.5, 0.5, 1);
+}
+.lanes .near span {
+  scale: 1.45;
+  font-weight: 780;
+}
+
+.balls button {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: grab;
+  touch-action: none;
+}
+.balls button:active {
+  cursor: grabbing;
+}
+.balls small {
+  position: absolute;
+  right: calc(50% + 24 * var(--u));
+  bottom: calc(50% + 7 * var(--u));
+  padding: 1px 7px;
+  border-radius: 99px;
+  background: var(--ink);
+  color: var(--glow);
+  font-size: max(13px, calc(15 * var(--u)));
+  font-weight: 650;
+}
+/* while you sing they are only balls */
+.balls.away button {
+  pointer-events: none;
+}
+.balls.away small {
+  opacity: 0;
+}
+.balls small {
+  transition: opacity 0.4s;
+  animation: come 0.5s 0.8s backwards;
+}
+
+.riyaaz {
+  max-width: calc(900 * var(--u));
+}
+.riyaaz h1 {
+  font-size: calc(84 * var(--u));
+}
+.riyaaz h1 span {
+  display: inline-block;
+}
+.riyaaz p {
+  min-height: 1.35em;
+}
+.riyaaz .lean {
+  font-size: max(19px, calc(28 * var(--u)));
+  font-weight: 600;
+  line-height: 1;
+}
+.riyaaz .lean i {
+  display: none;
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+}
+.riyaaz .row {
+  align-items: center;
+  transition: opacity 0.5s;
+}
+.riyaaz.still .row {
+  opacity: 0;
+}
+.riyaaz.still.stirred .row,
+.riyaaz.still .row:focus-within {
+  opacity: 1;
+}
+.riyaaz .side {
+  gap: 0.26em;
+}
+.tall .riyaaz h1 {
+  white-space: nowrap;
+}
+.riyaaz .side[aria-disabled="true"] {
+  border-color: transparent;
+  cursor: default;
+}
+.room.drone > canvas {
+  touch-action: none;
+}
+
+.buzz {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 0 8px;
+  font-size: max(14px, calc(17 * var(--u)));
+}
+/* a ball of wool on a thread */
+.buzz input {
+  appearance: none;
+  width: calc(130 * var(--u));
+  min-width: 96px;
+  height: 44px;
+  margin: 0;
+  background: linear-gradient(var(--pale), var(--pale)) center / 100% 4px no-repeat;
+  cursor: grab;
+}
+.buzz input::-webkit-slider-thumb {
+  appearance: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--horn) 70%, #fff) 0, var(--horn) 55%, color-mix(in srgb, var(--horn) 75%, var(--ink)) 100%);
+  box-shadow: 0 3px 6px color-mix(in srgb, var(--ink) 35%, transparent);
+}
+.buzz input::-moz-range-thumb {
+  width: 26px;
+  height: 26px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--horn);
+  box-shadow: 0 3px 6px color-mix(in srgb, var(--ink) 35%, transparent);
+}
+
+.phone .riyaaz h1 {
+  font-size: min(12.4vw, 54px);
+}
+.phone .riyaaz .row > * {
+  flex: 0 1 auto;
+}
+.phone .riyaaz .main {
+  flex: 1 0 100%;
+}
+:is(.phone, .low) .buzz {
+  display: none;
+}
+.low .riyaaz h1 {
+  font-size: 36px;
+}
+.phone .balls small {
+  right: calc(50% + 16px);
+}
+.phone .lanes li {
+  left: 20px;
+  top: -25px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* nothing trembles, so it says how far */
+  .riyaaz .lean i {
+    display: inline;
+  }
+  .lanes span {
+    transition: none;
+  }
+}
+
+/* three small buttons on one line, or the words run into the lowest string */
+.phone .riyaaz .row .side {
+  flex: 1 1 0;
+  padding: 0 8px;
+  white-space: nowrap;
+}
+.phone .riyaaz .row .side span {
+  position: absolute;
+  clip-path: inset(50%);
+}
