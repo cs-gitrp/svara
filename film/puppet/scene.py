@@ -674,7 +674,7 @@ def way_in(p: dict[str, float], q: dict[str, float], meet: np.ndarray = MEET) ->
 
 def ribbon(s: Set, name: str, line: np.ndarray, mat: str, thick: float = 0.027, soft: float = 0.11) -> None:
     """A strand of wool with its ends drawn thin. `soft` is how slowly it begins."""
-    if len(line) < 6:
+    if len(line) < 6 or thick < 0.001:  # it has just begun, or has thinned to nothing
         return
     far = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(line, axis=0), axis=1))])
     thin = np.clip(np.minimum(far / soft, (far[-1] - far) / 0.11), 0.08, 1) ** 0.7
