@@ -39,3 +39,5 @@ next-env.d.ts
 /frontend/web/public/film/*.mp4
 /frontend/web/public/film/wide.webm
 /frontend/web/public/film/tall.webm
+# rules for one PC and its owner
+/CLAUDE.local.md
