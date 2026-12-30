@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import sys
+from collections.abc import Callable
 from functools import partial
 from pathlib import Path
 
@@ -66,7 +67,7 @@ def material(paint: str, felt: bool = True) -> bpy.types.Material:
 coats: dict[str, list[tuple[np.ndarray, np.ndarray, float]]] = {}
 
 
-def put(shape: kit.Shape, paint: str, hairs: int = 0, long: float = 0.035, felt: bool = True) -> None:
+def put(shape: kit.Shape, paint: str, hairs: int = 0, long: float = 0.035, felt: bool = True, bare: Callable[[np.ndarray], np.ndarray] | None = None) -> None:
     p, f = shape
     me = bpy.data.meshes.new("part")
     me.from_pydata(p.tolist(), [], f.tolist())
@@ -74,7 +75,9 @@ def put(shape: kit.Shape, paint: str, hairs: int = 0, long: float = 0.035, felt:
     me.materials.append(material(paint, felt))
     bpy.context.collection.objects.link(bpy.data.objects.new("part", me))
     if hairs:
-        coats.setdefault(paint, []).append((*kit.scatter(shape, hairs, gen), long))
+        roots, out = kit.scatter(shape, hairs, gen)
+        some = np.ones(len(roots), bool) if bare is None else ~bare(roots)
+        coats.setdefault(paint, []).append((roots[some], out[some], long))
 
 
 def grow() -> None:
@@ -122,8 +125,9 @@ def lacquer() -> None:
     put(kit.ball(V([0, 0, 0]), 1.0, None, 120, 180), A, felt=False)
 
 
-WOOLLEN = {"drums": 2.35, "tanpura": 2.75, "record": 2.35, "cassette": 2.35, "bells": 2.35, "strip": 2.62, "bead": 2.2, "dayan": 2.5, "bayan": 2.5, "close": 4.7}
+WOOLLEN = {"drums": 2.35, "tanpura": 2.75, "record": 2.35, "cassette": 2.35, "bells": 2.35, "strip": 2.62, "bead": 2.2, "dayan": 2.5, "bayan": 2.5, "close": 4.7, "tape": 2.35, "wound": 2.1, "hub": 2.1}
 TWICE = ("close",)  # as high as two pictures
+TURNS = ("wound", "hub")  # they turn in the page, so their light may not come from one side
 PROPS = {name: (partial(getattr(things, name), put), wide) for name, wide in WOOLLEN.items()} | {"stand": (stand, 2.35), "lacquer": (lacquer, 2.0)}
 
 
@@ -161,9 +165,8 @@ def main() -> None:
         scene.render.filepath = str(out / f"{name}.png")
         build()
         grow()
-        lamp(430, (-3.4, -4.2, 4.2), 2.2)
-        lamp(110, (3.8, -3.6, -0.6), 3.0)
-        lamp(170, (1.6, 3.2, 3.2), 1.4)
+        for power, where, size in ((420, (0, -6.5, 0), 5.0),) if name in TURNS else ((430, (-3.4, -4.2, 4.2), 2.2), (110, (3.8, -3.6, -0.6), 3.0), (170, (1.6, 3.2, 3.2), 1.4)):
+            lamp(power, where, size)
         w = bpy.data.worlds.new("air")
         scene.world = w
         w.use_nodes = True

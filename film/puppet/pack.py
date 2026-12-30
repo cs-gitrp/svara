@@ -14,7 +14,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
-ORDER = ("lacquer", "bead", "drums", "tanpura", "record", "cassette", "bells", "strip", "stand", "dayan", "bayan", "neck", "gourd")
+ORDER = ("lacquer", "bead", "drums", "tanpura", "record", "cassette", "bells", "strip", "stand", "dayan", "bayan", "neck", "gourd", "tape", "wound", "hub")
 
 
 def main(source: Path, to: Path) -> None:

@@ -1,7 +1,9 @@
-"""What she does in the film, from the needle to the horn: twenty-three and a half seconds in one take.
+"""What she does in the film, and what the gramophone does, from the needle to the horn: twenty-nine seconds in one take.
 
 The try, the search and the finding are the performance that the three styles were tested on (acting.py), moved to their places.
-Before them she listens; between them she comes close and slips; after them she dances. `pose(t)` gives all of it for one moment.
+Before them she listens; between them she comes close and slips. Then the gramophone, which has heard her all along, takes her
+note in and gives her something for it; she sings its answer back and throws it up; and the world comes out of the horn, because
+the two of them wanted it to. After that she looks, and dances. `pose(t)` gives all of it for one moment.
 """
 
 from __future__ import annotations
@@ -17,8 +19,10 @@ from acting import ease
 CLOCK = json.loads((Path(__file__).parent / "clock" / "film.json").read_text(encoding="utf-8"))
 MARKS = CLOCK["marks"]
 BEAT = CLOCK["beat_s"]
-NEEDLE, FIRST, SECOND, THIRD, FOUND, BLOOM, LAST = (MARKS[k] for k in ("needle", "first", "second", "third", "found", "bloom", "last"))
-JOIN = 23.4  # from here on the horn fills the picture, and the page takes over
+NEEDLE, FIRST, SECOND, THIRD, FOUND, TOUCH, LETS_GO, GULP = (MARKS[k] for k in ("needle", "first", "second", "third", "found", "touch", "lets_go", "gulp"))
+ANSWER, LANDS, BACK, BLOOM, LAST = (MARKS[k] for k in ("answer", "lands", "back", "bloom", "last"))
+TOSS = BLOOM - 0.36  # the flower leaves her hands
+JOIN = 28.8  # from here on the horn fills the picture, and the page takes over
 Keys = list[tuple[float, float]]
 
 LISTENS: dict[str, Keys] = {  # the needle, the song, a small wish
@@ -71,21 +75,58 @@ SLIPS: dict[str, Keys] = {  # the second try, from SECOND: so close that she alr
     "horn": [(-0.25, 0.0), (0.12, 1.12), (0.35, 1.0)],
 }  # fmt: skip
 
-DANCES: dict[str, Keys] = {  # from BLOOM, in seconds; six beats are 1.8 of them
+MOVED: dict[str, Keys] = {  # from TOUCH, in seconds. 0 only her voice is left; 1 she lets go; 1.8 the horn answers; 3 a flower in her hands; 3.6 she sings it back
+    "rise": [(-0.7, 0.75), (-0.1, 0.72), (0.5, 0.80), (0.95, 0.86), (1.15, 0.62), (1.5, 0.50), (1.62, 0.62), (1.74, 0.50), (1.88, 0.60), (2.3, 0.62), (2.9, 0.70), (3.02, 0.50), (3.2, 0.66),
+             (3.40, 0.40), (3.72, 1.0), (4.2, 0.86), (4.5, 1.0), (4.92, 0.46), (5.15, 1.12), (5.34, 0.52), (5.5, 1.12), (5.8, 0.96)],
+    "lean": [(-0.7, 0.08), (0, 0.10), (0.6, 0.20), (1.0, 0.34), (1.5, 0.24), (2.0, 0.12), (2.6, 0.18), (3.0, 0.10), (3.3, 0.0), (3.8, -0.10), (4.4, 0.14), (4.9, 0.0), (5.2, -0.14), (5.5, -0.05)],
+    "nod": [(-0.7, 0.26), (-0.2, 0.16), (0.4, 0.20), (0.95, 0.10), (1.2, 0.12), (1.5, -0.02), (1.7, 0.14), (1.9, 0.06), (2.15, 0.24), (2.6, 0.10), (3.0, -0.34), (3.25, -0.30), (3.42, 0.06),
+            (3.7, 0.22), (4.6, 0.30), (4.95, 0.06), (5.2, 0.52), (5.4, 0.44)],
+    "turn": [(-0.75, 0.10), (-0.35, 0.50), (0.2, 0.42), (0.7, 0.62), (1.5, 0.70), (1.7, 0.36), (1.9, 0.62), (2.4, 0.45), (2.8, 0.16), (3.0, 0.02), (3.28, 0.06), (3.45, 0.50), (3.7, 0.30), (4.5, 0.10),
+             (5.0, 0.0), (5.4, 0.0)],
+    "tilt": [(-0.7, -0.04), (0.3, 0.06), (1.1, 0.10), (1.55, -0.16), (1.9, 0.12), (2.6, 0.02), (3.1, 0.18), (3.5, 0.0), (3.9, 0.16), (4.5, -0.16), (5.1, 0.0)],
+    # laughing shakes her shoulders
+    "shrug": [(-0.7, 0.0), (0, 0.05), (0.7, 0.28), (1.0, 0.0), (1.3, 0.45), (1.58, 0.90), (1.66, 0.35), (1.72, 0.90), (1.80, 0.35), (1.86, 0.75), (1.98, 0.20), (2.3, 0.10), (2.95, 0.35), (3.1, 0.10),
+              (3.4, 0.40), (3.7, 0.0), (5.1, 0.30), (5.4, 0.10)],
+    "eyes": [(-0.85, 0), (-0.73, 0.80), (-0.5, 1.08), (0.28, 1.08), (0.34, 0), (0.42, 0), (0.5, 1.12), (1.44, 1.12), (1.5, 0), (1.92, 0), (2.02, 1.12), (2.60, 1.10), (2.66, 0), (2.74, 1.05), (3.28, 1.0),
+             (3.34, 0), (3.42, 0), (3.5, 1.0), (3.62, 1.0), (3.7, 0), (4.5, 0), (4.62, 1.0), (5.4, 1.12)],
+    "squeeze": [(-0.7, 0)],
+    "brow": [(-0.9, 0.62), (-0.5, 1.0), (0.4, 0.90), (0.9, 1.10), (1.5, 0.80), (2.0, 1.10), (2.9, 0.90), (3.1, 0.70), (3.7, 0.90), (5.2, 1.10)],
+    "worry": [(-0.9, 0.15), (0, 0.10), (0.8, 0.45), (1.5, 0.50), (2.0, 0.30), (3.05, 0.55), (3.5, 0.0), (5.4, 0.0)],
+    "smile": [(-0.9, 0.35), (-0.4, 0.55), (0.1, 0.60), (0.9, 0.70), (1.15, 0.60), (1.5, 1.0), (5.4, 1.0)],
+    "wide": [(-0.9, 0.50), (0, 0.50), (0.9, 0.60), (1.5, 1.0), (2.0, 0.70), (2.9, 0.80), (3.2, 1.0)],
+    "gape": [(-0.7, 0), (0.95, 0), (1.08, 0.26), (1.4, 0.22), (1.5, 0.50), (1.9, 0.35), (2.05, 0.20), (2.6, 0.22), (3.0, 0.38), (3.2, 0.30), (3.4, 0.34), (3.55, 0.15), (4.9, 0.20), (5.15, 0.50), (5.4, 0.45)],
+    # the hand that had the note comes to her cheek, and so does the other; then both are held out, and there is something in them
+    "hand_x": [(-0.7, 0.42), (0.9, 0.44), (1.25, 0.30), (1.55, 0.29), (1.95, 0.29), (2.3, 0.30), (2.7, 0.02), (3.0, -0.16), (3.4, -0.16), (3.8, -0.08), (4.5, -0.04), (4.90, -0.14), (5.03, -0.10), (5.16, 0.34), (5.4, 0.90)],
+    "hand_y": [(-0.7, 0.47), (0.9, 0.50), (1.25, 0.44), (1.55, 0.56), (1.95, 0.55), (2.3, -0.05), (2.7, -0.10), (2.98, -0.28), (3.06, -0.37), (3.25, -0.26), (3.45, -0.32), (3.8, -0.16), (4.2, -0.14),
+               (4.6, -0.06), (4.88, -0.36), (5.12, 0.90), (5.4, 0.96)],
+    "hand": [(-0.7, 1.0), (0.9, 1.0), (1.25, 0.65), (2.3, 0.90), (3.0, 0.75), (4.95, 0.75), (5.15, 1.0)],
+    "other_x": [(-0.7, 0.0), (0.7, 0.0), (1.25, -0.18), (1.55, -0.16), (1.95, -0.16), (2.3, -0.24), (2.7, 0.02), (3.0, 0.22), (3.4, 0.22), (3.8, 0.14), (4.5, 0.10), (4.90, 0.20), (5.03, 0.16), (5.16, -0.34), (5.4, -0.90)],
+    "other_y": [(-0.7, -0.55), (0.7, -0.52), (1.25, 0.40), (1.55, 0.56), (1.95, 0.55), (2.3, -0.08), (2.7, -0.12), (2.98, -0.28), (3.06, -0.37), (3.25, -0.26), (3.45, -0.32), (3.8, -0.16), (4.2, -0.14),
+                (4.6, -0.06), (4.88, -0.36), (5.12, 0.90), (5.4, 0.96)],
+    "puff": [(-0.7, 0)],
+    # one colour at a time: the horn has its own back, then she has, and only then goes everything else, from the horn outwards
+    "wake": [(-0.9, 0.24), (0.2, 0.29), (3.0, 0.29), (5.3, 0.32), (6.1, 0.56), (7.9, 1.0)],
+    "sun": [(-0.9, 0.16), (0.3, 0.26), (3.0, 0.28), (3.6, 0.40), (5.25, 0.44), (7.0, 1.0)],
+    # it bends to her, swallows, puts its head on one side; bows to hand her the flower; leans back for breath
+    "horn": [(-0.9, 1.0), (0, 1.0), (0.14, 1.8), (0.42, 1.4), (0.95, 1.6), (1.42, 1.9), (1.56, 1.1), (1.74, 1.5), (1.85, 1.2), (2.1, 2.2), (2.6, 1.7), (3.0, 2.1), (3.6, 1.6), (4.05, 2.2), (4.5, 1.5), (4.9, 0.5),
+             (5.32, -0.7), (5.46, 2.3), (5.8, 1.4), (6.1, 1.8)],
+}  # fmt: skip
+
+DANCES: dict[str, Keys] = {  # from BLOOM, in seconds; six beats are 1.8 of them. The first bar she only looks, all round
     "rise": [(0.75, 0.80), (1.2, 1.0), (1.8, 0.92), (3.4, 1.0), (3.6, 0.80), (3.9, 1.0), (4.5, 0.80), (4.8, 1.0), (5.4, 0.72), (5.8, 1.05), (6.4, 0.9), (7.2, 1.05)],
     "lean": [(0.75, 0.0), (1.05, 0.30), (1.95, -0.32), (3.4, 0.0), (3.9, 0.32), (4.8, -0.32), (5.5, 0.0), (6.3, 0.26), (6.9, 0.34), (7.2, 0.28)],
-    "nod": [(0.8, 0.22), (1.8, 0.16), (2.6, 0.30), (3.6, 0.16), (5.4, 0.10), (5.9, 0.32), (6.5, 0.12), (7.2, 0.18)],
-    "turn": [(0.7, 0.0), (1.05, -0.18), (1.95, 0.16), (3.6, 0.0), (3.9, 0.22), (4.8, -0.22), (5.6, 0.0), (6.2, 0.30), (6.7, 0.66), (7.2, 0.50), (7.6, 0.20)],
-    "tilt": [(0.7, 0.05), (1.05, 0.36), (1.95, -0.36), (3.4, 0.0), (3.9, 0.34), (4.8, -0.34), (5.6, 0.0), (6.9, 0.10), (7.3, 0.22)],
+    "nod": [(0.35, 0.40), (1.1, 0.34), (1.8, 0.20), (2.6, 0.30), (3.6, 0.16), (5.4, 0.10), (5.9, 0.32), (6.5, 0.12), (7.2, 0.18)],
+    "turn": [(0.12, 0.0), (0.45, -0.52), (0.95, -0.40), (1.35, 0.42), (1.8, 0.30), (2.0, 0.10), (3.6, 0.0), (3.9, 0.22), (4.8, -0.22), (5.6, 0.0), (6.2, 0.30), (6.7, 0.66), (7.2, 0.50), (7.6, 0.20)],
+    "tilt": [(0.7, -0.10), (1.05, 0.10), (1.5, 0.16), (1.95, -0.30), (3.4, 0.0), (3.9, 0.34), (4.8, -0.34), (5.6, 0.0), (6.9, 0.10), (7.3, 0.22)],
     "shrug": [(0.7, 0.05), (3.9, 0.2), (4.35, 0.0), (4.8, 0.2), (5.4, 0.0), (7.1, 0.3), (7.5, 0.05)],
-    "eyes": [(0.60, 0), (1.32, 0), (1.44, 0.95), (1.98, 0.95), (2.06, 0), (3.52, 0), (3.64, 1.0), (4.62, 1.0), (4.68, 0), (4.76, 1.0), (5.34, 1.0), (5.42, 0), (6.24, 0),
+    "eyes": [(0.10, 1.12), (0.98, 1.15), (1.04, 0), (1.12, 0), (1.20, 1.15), (1.98, 1.0), (2.06, 0), (3.52, 0), (3.64, 1.0), (4.62, 1.0), (4.68, 0), (4.76, 1.0), (5.34, 1.0), (5.42, 0), (6.24, 0),
              (6.36, 1.05), (7.12, 1.05), (7.24, 0)],
     "squeeze": [(0.6, 0)],
-    "brow": [(0.7, 0.7), (3.7, 0.9), (5.4, 0.6), (6.4, 0.95), (7.3, 0.7)],
+    "brow": [(0.3, 1.15), (1.7, 1.0), (2.2, 0.7), (3.7, 0.9), (5.4, 0.6), (6.4, 0.95), (7.3, 0.7)],
     "worry": [(0.6, 0.0)],
     "smile": [(0.6, 1.0)],
     "wide": [(0.6, 1.0)],
-    "gape": [(0.7, 0.3), (1.8, 0.25), (3.5, 0.45), (3.75, 0.2), (5.6, 0.5), (6.3, 0.3), (7.1, 0.35), (7.4, 0.15)],
+    "gape": [(0.2, 0.50), (0.9, 0.42), (1.8, 0.25), (3.5, 0.45), (3.75, 0.2), (5.6, 0.5), (6.3, 0.3), (7.1, 0.35), (7.4, 0.15)],
     # up and swaying, out for the first turn, one and then the other, together over her head for the second, and to the horn
     "hand_x": [(0.55, 0.74), (1.05, 0.95), (1.95, 0.50), (2.25, 1.0), (3.1, 1.0), (3.5, 0.40), (3.9, 0.34), (4.35, 0.42), (4.8, 0.62), (5.3, 0.40), (5.6, 0.16), (6.1, 0.18),
                (6.5, 0.72), (6.95, 0.84), (7.2, 0.88), (8.1, 0.80)],
@@ -97,22 +138,35 @@ DANCES: dict[str, Keys] = {  # from BLOOM, in seconds; six beats are 1.8 of them
     "other_y": [(0.55, 0.90), (1.05, 0.98), (1.95, 0.68), (2.25, 0.18), (3.1, 0.22), (3.5, -0.10), (3.9, -0.42), (4.35, 0.10), (4.8, 1.05), (5.3, 0.5), (5.6, 1.10), (6.1, 1.12),
                 (6.5, 0.10), (7.0, -0.20), (7.3, 0.45)],
     "puff": [(0.6, 0)],
-    "wake": [(0.8, 1.0)],
-    "sun": [(0.6, 1.0)],
-    "horn": [(0.6, 1.1)],
+    "wake": [(2.6, 1.0)],
+    "sun": [(1.7, 1.0)],
+    "horn": [(1.2, 1.1)],
 }  # fmt: skip
 
-# what only the film has: where she stands, on her feet or on her knees, and how far she has turned round
+# what only the film has: where she stands, on her feet or on her knees, and how far she has turned round. She kneels a little further
+# from the horn than she dances: what goes between the two has to be seen
 WHOLE: dict[str, Keys] = {
-    "x": [(BLOOM + 0.4, 0.0), (BLOOM + 1.05, 0.14), (BLOOM + 1.95, -0.16), (BLOOM + 3.4, 0.05), (BLOOM + 3.9, 0.18), (BLOOM + 4.8, -0.14), (BLOOM + 5.6, 0.08), (BLOOM + 6.2, 0.24),
+    "x": [(BACK - 0.2, -0.28), (BACK + 0.3, -0.20), (BLOOM - 0.2, -0.20), (BLOOM + 0.4, 0.0), (BLOOM + 1.05, 0.14), (BLOOM + 1.95, -0.16), (BLOOM + 3.4, 0.05), (BLOOM + 3.9, 0.18), (BLOOM + 4.8, -0.14), (BLOOM + 5.6, 0.08), (BLOOM + 6.2, 0.24),
           (BLOOM + 6.85, 0.84), (BLOOM + 7.2, 0.90)],
-    "stand": [(BLOOM - 0.25, 0.0), (BLOOM + 0.10, 1.0)],
+    "stand": [(BACK - 0.20, 0.0), (BACK + 0.18, 1.0)],
     "whirl": [(BLOOM + 1.95, 0.0), (BLOOM + 2.15, -0.30), (BLOOM + 3.35, 6.50), (BLOOM + 3.6, 6.283), (BLOOM + 5.35, 6.283), (BLOOM + 5.5, 5.95), (BLOOM + 6.15, 12.70), (BLOOM + 6.35, 12.566)],
+    # her hands: how far out in front of her (more at her cheeks, which are round), and the other one open
+    "reach": [(TOUCH + 0.95, 0.0), (TOUCH + 1.25, 0.20), (TOUCH + 1.95, 0.20), (TOUCH + 2.3, 0.10), (TOUCH + 3.0, 0.12), (TOSS, 0.12), (BLOOM, 0.0)],
+    "cup": [(TOUCH + 0.95, 0.0), (TOUCH + 1.25, 0.65), (TOSS, 0.75), (BLOOM + 0.2, 0.0)],
+    "roll": [(TOUCH + 1.0, 0.0), (TOUCH + 1.3, 1.05), (TOUCH + 1.95, 1.05), (TOUCH + 2.3, 0.0)],  # palms to her cheeks
+    # her colour comes back to her from the flower
+    "given": [(LANDS - 0.02, 0.0), (LANDS + 0.75, 1.0)],
+    # the horn: how wide it opens, its head on one side, and how hard it draws breath
+    "perk": [(TOUCH, 1.0), (TOUCH + 0.1, 1.07), (TOUCH + 0.22, 0.98), (TOUCH + 0.36, 1.04), (TOUCH + 0.55, 1.01), (GULP - 0.12, 1.03), (GULP, 0.92), (GULP + 0.14, 1.04), (ANSWER, 1.0), (ANSWER + 0.12, 1.10),
+             (ANSWER + 0.6, 1.05), (ANSWER + 0.72, 1.09), (ANSWER + 0.9, 1.05), (ANSWER + 1.02, 1.10), (ANSWER + 1.7, 1.04), (BLOOM - 0.75, 1.06), (BLOOM - 0.10, 0.85), (BLOOM + 0.05, 1.17), (BLOOM + 0.25, 1.02),
+             (BLOOM + 0.45, 1.07), (BLOOM + 0.8, 1.03), (LAST - 0.3, 1.0)],
+    "cock": [(GULP + 0.03, 0.0), (GULP + 0.16, 0.36), (ANSWER + 0.05, 0.32), (ANSWER + 0.25, 0.0)],
+    "draw": [(BLOOM - 0.70, 0.0), (BLOOM - 0.06, 1.0), (BLOOM + 0.04, 0.0)],
     # the horn turns to us
     "faces": [(LAST - 0.02, 0.0), (LAST + 0.62, 1.0)],
 }  # fmt: skip
 # (when, how long, how high): off the ground on the first beat, and small hops while she climbs with the tune
-HOPS = [(BLOOM - 0.06, 0.52, 0.38), *((BLOOM + b * BEAT, 0.28, 0.15) for b in (3, 4.5, 6)), *((BLOOM + b * BEAT, 0.30, 0.21) for b in (12, 13.5, 15, 16.5)), (BLOOM + 20.9 * BEAT, 0.3, 0.12)]
+HOPS = [(BACK + 2.9 * BEAT, 0.32, 0.12), (BLOOM - 0.06, 0.52, 0.38), *((BLOOM + b * BEAT, 0.28, 0.15) for b in (3, 4.5, 6)), *((BLOOM + b * BEAT, 0.30, 0.21) for b in (12, 13.5, 15, 16.5)), (BLOOM + 20.9 * BEAT, 0.3, 0.12)]
 
 
 def join(name: str) -> Keys:
@@ -121,7 +175,8 @@ def join(name: str) -> Keys:
         LISTENS[name],
         [(FIRST + t, v) for t, v in test if t <= 3.3],
         [(SECOND + t, v) for t, v in SLIPS[name]],
-        [(THIRD - 3.6 + t, v) for t, v in test if 3.6 < t <= 7.7],
+        [(THIRD - 3.6 + t, v * (0.7 if name == "wake" else 1)) for t, v in test if 3.6 < t <= 6.3],
+        [(TOUCH + t, v) for t, v in MOVED[name]],
         [(BLOOM + t, v) for t, v in DANCES[name]],
     ]
     out: Keys = []
@@ -161,6 +216,10 @@ def pose(t: float) -> dict[str, float]:
     # the beats between her note and the record's, as a push: strong when she is off, slower as she comes closer, gone when there
     p["shake"] = (math.sin(2 * math.pi * heard("beat", t)) if off > 0.05 else 0.0) * min(1.0, hum * 1.6) * min(1.0, off / 3)
     p["hum"], p["sing"], p["loud"], p["off"] = hum, heard("open", t), heard("loud", t), off
+    p["other"] = max(0.25, min(1.0, p["other_y"] + 0.3), p["cup"])
+    p["other_roll"] = -p["roll"]
+    # it dances too, with its head
+    p["horn"] += 0.9 * math.sin(math.pi * (t - BLOOM) / (3 * BEAT)) * ease((t - BLOOM - 1.2) / 0.6) * (1 - ease((t - LAST + 0.7) / 0.6))
     p["breath"] = 0.5 + 0.5 * math.sin(2 * math.pi * t / 2.6)
     p["jump"] = hop(t)
     p["swing"] = p["lean"] - key("lean", t - 0.14) + 0.5 * (p["x"] - key("x", t - 0.14))  # what hangs from her comes after her

@@ -1,6 +1,7 @@
 """The woollen things of Svara's world as shapes: the page has pictures of them (props.py), the film hangs them up (scene.py).
 
-Each is built around the middle, about two units tall, and hands its parts to `put(shape, paint, hairs, long, felt)`.
+Each is built around the middle, about two units tall, and hands its parts to `put(shape, paint, hairs, long, felt)`. A near thing may
+also say where no hair grows (`bare`), because something lies on it.
 """
 
 from __future__ import annotations
@@ -240,3 +241,100 @@ def close(put: Put) -> None:
         x = (k - 1.5) * 0.095
         put(kit.tube(V([(x, -1.205, -1.235), (x * 0.95, -1.09, -0.2), (x * 0.86, -0.40, 0.9), (x * 0.80, -0.32, 2.6)]), 0.012, 8), PALE, felt=False)
     put(ring(0.30, 1.18, 0.045, up, here), B, 2400, 0.018)
+
+
+def soft_slab(w: float, h: float, y0: float, y1: float, soft: float, at: tuple[float, float] = (0, 0), e: float = 0.18, n: int = 220) -> kit.Shape:
+    """A flat piece of felt seen from the front, with round corners. `w` and `h` are half its width and height, `y0` its near side."""
+    q = np.linspace(0, 2 * np.pi, n, endpoint=False)
+    x, z = np.sign(np.cos(q)) * np.abs(np.cos(q)) ** e, np.sign(np.sin(q)) * np.abs(np.sin(q)) ** e
+    deep = y1 - y0
+    rows = [(1.0, y0 + 0.0), (0.45, y0 + 0.0), (0.12, y0 + deep * 0.05), (0.0, y0 + deep * 0.30), (0.0, y1)]
+    loops = [np.stack([0.0005 * x + at[0], np.full(n, y0), 0.0005 * z + at[1]], axis=-1)]
+    loops += [np.stack([(w - soft * k) * x + at[0], np.full(n, y), (h - soft * k) * z + at[1]], axis=-1) for k, y in rows]
+    return np.concatenate(loops), kit.grid(len(loops), n)
+
+
+def stitches(put: Put, w: float, h: float, y: float, at: tuple[float, float], count: int, thick: float, long: float, e: float = 0.18) -> None:
+    """Short stitches along the edge of a soft_slab."""
+    q = np.linspace(0, 2 * np.pi, 4001)
+    x, z = w * np.sign(np.cos(q)) * np.abs(np.cos(q)) ** e, h * np.sign(np.sin(q)) * np.abs(np.sin(q)) ** e
+    far = np.concatenate([[0], np.cumsum(np.hypot(np.diff(x), np.diff(z)))])
+    for k in range(count):
+        s = np.linspace(0, 1, 9) * long * far[-1] / count + k * far[-1] / count
+        lift = 0.6 * thick * np.sin(np.linspace(0, np.pi, 9))
+        put(kit.tube(np.stack([np.interp(s, far, x) + at[0], y - lift, np.interp(s, far, z) + at[1]], axis=-1), thick, 8), B, 60, 0.008)
+
+
+# the near cassette, in halves of its picture's width: where its reels turn, how big they get, and where the yarn runs out (reels.ts knows these)
+REELS, REEL_Y, ROLLERS, ROLLER_Y = 0.405, -0.075, 0.60, -0.575
+
+
+def tape(put: Put) -> None:
+    """A cassette from close by. Its reels are pictures of their own, because they turn; the page writes on its label."""
+
+    def under(p: np.ndarray) -> np.ndarray:
+        """No fur where the label lies and where the window is."""
+        window = np.abs(p[:, 0] / 0.865) ** 3.2 + np.abs((p[:, 2] - REEL_Y) / 0.39) ** 3.2 < 1
+        return window | ((np.abs(p[:, 0]) < 0.93) & (np.abs(p[:, 2] - 0.445) < 0.185))
+
+    put(soft_slab(1.10, 0.735, -0.16, 0.12, 0.075), A, 150000, 0.029, bare=under)
+    stitches(put, 1.045, 0.680, -0.160, (0, 0), 64, 0.013, 0.52)
+    put(soft_slab(0.93, 0.185, -0.195, -0.10, 0.030, (0, 0.445), 0.14), PALE, 36000, 0.014)
+    stitches(put, 0.900, 0.158, -0.197, (0, 0.445), 58, 0.0085, 0.50, 0.14)
+    # the window: a rim of felt round a hole you look into
+    q = np.linspace(0, 2 * np.pi, 241)
+    e = 0.62
+    rim = np.stack([0.845 * np.sign(np.cos(q)) * np.abs(np.cos(q)) ** e, np.full(241, -0.150), 0.370 * np.sign(np.sin(q)) * np.abs(np.sin(q)) ** e + REEL_Y], axis=-1)
+    put(soft_slab(0.845, 0.370, -0.166, -0.10, 0.02, (0, REEL_Y), e), DARK)
+    for side in (0, math.pi):
+        turn = 34 * q + side
+        out = rim - V([0, 0, REEL_Y])
+        out[:, 1] = 0
+        out /= np.linalg.norm(out, axis=1, keepdims=True)
+        line = rim + out * (0.017 * np.cos(turn))[:, None] + V([0, -0.020, 0]) + np.outer(0.017 * np.sin(turn), V([0, 1, 0]))
+        put(kit.tube(line, 0.023, 10, caps=False), B, 5000, 0.012)
+    # the foot, and the two rollers the yarn runs over
+    foot = V([(-0.78, 0, -0.735), (-0.70, 0, -0.485), (0.70, 0, -0.485), (0.78, 0, -0.735)])
+    put(kit.tube(kit.smooth_line(foot + V([0, -0.165, 0]), 90), 0.012, 8), B, 1500, 0.009)
+    front = kit.turn(math.pi / 2, 0, 0)
+    for x in (-ROLLERS, ROLLERS):
+        at = V([x, -0.17, ROLLER_Y])
+        put(lathe([(0.001, 0.062), (0.030, 0.062), (0.060, 0.056), (0.074, 0.030), (0.076, 0.0)], front, at, 60, 24), PALE, 2600, 0.012)
+        put(kit.ball(at + V([0, -0.060, 0]), V([0.022, 0.012, 0.022]), None, 10, 16), DARK)
+    for x, z in ((-0.985, 0.61), (0.985, 0.61), (-0.985, -0.61), (0.985, -0.61)):
+        for a in (0.6, 0.6 + math.pi / 2):
+            d = 0.030 * V([math.cos(a), 0, math.sin(a)])
+            end = V([x, -0.150, z])
+            put(kit.tube(V([end - d, end - V([0, 0.030, 0]), end + d]), 0.011, 8), PALE, 80, 0.007)
+
+
+def wound(put: Put) -> None:
+    """Yarn wound on a reel, seen from its flat side. It turns in the page, so its light comes from the front and looks the same all round."""
+    front = kit.turn(math.pi / 2, 0, 0)
+    put(lathe([(0.28, -0.10), (0.30, -0.02), (0.60, 0.005), (0.90, -0.02), (0.93, -0.10)], front, V([0.0, 0, 0]), 120, 30), A)
+    # two strands side by side, so that a reel can hold two voices
+    turns = 5.5
+    a = np.linspace(0, turns * 2 * np.pi, 1300)
+    for paint, start in ((A, 0.0), (B, math.pi)):
+        r = 0.315 + 0.615 * a / a[-1] + 0.007 * np.sin(a * 2.3 + start) + 0.004 * np.sin(a * 5.1)
+        y = -0.045 * np.sin(np.pi * np.clip((r - 0.30) / 0.68, 0, 1)) - 0.012 + 0.010 * np.sin(a * 3.7 + start)
+        put(kit.tube(np.stack([r * np.cos(a + start), y, r * np.sin(a + start)], axis=-1), 0.052, 14), paint, 11000, 0.020)
+    # where it was wound in a hurry, the yarn lies across: this is what shows that it turns
+    for paint, b, wide, r0, r1 in ((A, 0.4, 1.15, 0.56, 0.88), (B, 2.3, 1.35, 0.86, 0.48), (A, 3.6, 0.95, 0.64, 0.90), (B, 5.1, 1.20, 0.88, 0.56)):
+        t = np.linspace(0, 1, 40)
+        r, c = r0 + (r1 - r0) * t, b + wide * t
+        y = 0.030 - 0.150 * np.sin(np.pi * t) ** 0.7
+        put(kit.tube(np.stack([r * np.cos(c), y, r * np.sin(c)], axis=-1), 0.047, 14), paint, 700, 0.020)
+
+
+def hub(put: Put) -> None:
+    """What a reel is wound on: a ring with six teeth, as a pencil finds them."""
+    front = kit.turn(math.pi / 2, 0, 0)
+    here = V([0.0, 0, 0])
+    put(lathe([(0.001, -0.10), (0.62, -0.10), (0.66, -0.04)], front, here, 120, 20), DARK)
+    put(lathe([(0.60, -0.06), (0.62, 0.10), (0.70, 0.16), (0.86, 0.15), (0.95, 0.08), (0.97, -0.06)], front, here, 160, 40), A, 34000, 0.030)
+    for k in range(6):
+        c = k * math.pi / 3
+        line = V([(r * math.cos(c), y, r * math.sin(c)) for r, y in ((0.70, -0.09), (0.56, -0.11), (0.40, -0.09))])
+        put(kit.tube(kit.smooth_line(line, 14), 0.080, 14), A, 1800, 0.022)
+    put(kit.tube(V([(0.86 * math.cos(c), -0.165, 0.86 * math.sin(c)) for c in np.linspace(0.2, 1.1, 24)]), 0.022, 8), B, 260, 0.012)
